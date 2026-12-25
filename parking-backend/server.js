@@ -19,9 +19,10 @@ const DB_CONFIG = {
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'car_parking_full',
+  database: process.env.DB_NAME || 'carparking',
   connectionLimit: 10,
-  dateStrings: true
+  dateStrings: true,
+  allowPublicKeyRetrieval: true
 };
 
 const pool = mysql.createPool(DB_CONFIG);
@@ -224,8 +225,7 @@ async function demoUser(conn, role) {
   const [rows] = await conn.query('SELECT id, full_name, email, role FROM users WHERE email=? AND role=? LIMIT 1', [email, role]);
   if (!rows.length) {
     const [anyRole] = await conn.query('SELECT id, full_name, email, role FROM users WHERE role=? ORDER BY id ASC LIMIT 1', [role]);
-    if (!anyRole.length) throw httpError(500, 'No sample user found. Please run parking-backend/setup.sql in MySQL.');
-    return anyRole[0];
+    return anyRole[0] || null;
   }
   return rows[0];
 }
@@ -623,6 +623,7 @@ createServer(async (req, res) => {
       }
       if (!adminId) {
         const admin = await demoUser(pool, 'admin');
+        if (!admin) return send(res, 200, { configured: false, upi_id: '', qr_image: '', updated_at: null, demo: true });
         adminId = admin.id;
       }
       return send(res, 200, await readUpiSettings(adminId));
@@ -1069,8 +1070,12 @@ createServer(async (req, res) => {
           throw httpError(401, 'Your session has expired. Please sign in again.');
         } else {
           const demo = await demoUser(pool, 'customer');
-          where.push('b.customer_id = ?');
-          params.push(demo.id);
+          if (demo) {
+            where.push('b.customer_id = ?');
+            params.push(demo.id);
+          } else {
+            where.push('1 = 0');
+          }
         }
       } else {
         await requireAdmin(req);
@@ -1168,7 +1173,8 @@ createServer(async (req, res) => {
       if (!authUser && String(req.headers.authorization || '').startsWith('Bearer ')) {
         throw httpError(401, 'Your session has expired. Please sign in again.');
       }
-      const customer = authUser ? authUser : await demoUser(conn, 'customer');
+      const customer = authUser || await demoUser(conn, 'customer');
+      if (!customer) throw httpError(401, 'Please sign in to book a parking slot.');
 
       const shortId = randomUUID().replaceAll('-', '').slice(0, 10).toUpperCase();
       const bookingCode = `CP-${shortId}`;
@@ -1233,11 +1239,8 @@ createServer(async (req, res) => {
       const b = rows[0];
 
       const authUser = await getAuthUser(req, conn);
-      if (!authUser && String(req.headers.authorization || '').startsWith('Bearer ')) {
-        throw httpError(401, 'Your session has expired. Please sign in again.');
-      }
-      const demo = await demoUser(conn, 'customer');
-      const allowed = (authUser && (authUser.role === 'admin' || authUser.id === b.customer_id)) || (!authUser && b.customer_id === demo.id);
+      if (!authUser) throw httpError(401, 'Please sign in to manage this booking.');
+      const allowed = authUser.role === 'admin' || authUser.id === b.customer_id;
       if (!allowed) throw httpError(403, 'You are not allowed to update this booking.');
 
       if (b.status !== 'pending_payment') {
@@ -1295,11 +1298,8 @@ createServer(async (req, res) => {
       const b = rows[0];
 
       const authUser = await getAuthUser(req, conn);
-      if (!authUser && String(req.headers.authorization || '').startsWith('Bearer ')) {
-        throw httpError(401, 'Your session has expired. Please sign in again.');
-      }
-      const demo = await demoUser(conn, 'customer');
-      const allowed = (authUser && (authUser.role === 'admin' || authUser.id === b.customer_id)) || (!authUser && b.customer_id === demo.id);
+      if (!authUser) throw httpError(401, 'Please sign in to manage this booking.');
+      const allowed = authUser.role === 'admin' || authUser.id === b.customer_id;
       if (!allowed) throw httpError(403, 'You are not allowed to cancel this booking.');
 
       if (b.status === 'cancelled') throw httpError(400, 'Booking is already cancelled.');

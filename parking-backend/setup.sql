@@ -1,12 +1,12 @@
 -- Car Parking Management System - MySQL Setup Script
 -- Safe to re-run: uses CREATE TABLE IF NOT EXISTS and INSERT IGNORE.
--- Default DB: car_parking_full
+-- Default DB: carparking
 
-CREATE DATABASE IF NOT EXISTS car_parking_full
+CREATE DATABASE IF NOT EXISTS carparking
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE car_parking_full;
+USE carparking;
 
 CREATE TABLE IF NOT EXISTS users (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

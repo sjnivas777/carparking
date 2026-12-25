@@ -878,7 +878,7 @@
             });
             document.querySelector('#history-note').textContent = `Showing bookings for ${user.email} (saved in MySQL).`;
         } else {
-            document.querySelector('#history-note').textContent = 'Guest demo mode: showing demo customer bookings. Sign in for your personal account.';
+            document.querySelector('#history-note').textContent = 'Sign in to see your personal booking history.';
         }
 
         // Initialize date/time inputs
@@ -1323,7 +1323,7 @@
                     });
                 });
             } catch (err) {
-                if (/session has expired/i.test(err.message)) {
+                if (/session has expired|please sign in/i.test(err.message)) {
                     clearAuth();
                     listEl.innerHTML = '<div class="empty-admin">Your session has expired. <a href="login.html?role=customer" style="color:var(--deep);font-weight:700">Sign in again</a> to see your bookings.</div>';
                     return;

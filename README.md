@@ -68,7 +68,7 @@ No real money is charged. All payment rows use `provider = 'upi_demo'` / `'demo'
    DB_PORT=3306
    DB_USER=root
    DB_PASSWORD=your_mysql_password
-   DB_NAME=car_parking_full
+   DB_NAME=carparking
 
    SMTP_HOST=smtp.gmail.com
    SMTP_PORT=465
