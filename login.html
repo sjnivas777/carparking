@@ -212,46 +212,6 @@
             cursor: wait
         }
 
-        .demo-box {
-            margin-top: 16px;
-            padding: 12px;
-            border: 1px dashed var(--line);
-            border-radius: 10px;
-            background: var(--soft);
-            font-size: 11px;
-            color: var(--muted)
-        }
-
-        .demo-box strong {
-            color: var(--ink);
-            display: block;
-            margin-bottom: 6px
-        }
-
-        .demo-btns {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 8px
-        }
-
-        .demo-btns button {
-            border: 1px solid var(--line);
-            background: var(--card);
-            color: var(--ink);
-            border-radius: 7px;
-            padding: 6px 10px;
-            font: inherit;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer
-        }
-
-        .demo-btns button:hover {
-            border-color: var(--blue);
-            color: var(--accent)
-        }
-
         .signup {
             text-align: center;
             font-size: 12px;
@@ -349,16 +309,6 @@
                 <p class="notice" id="notice" role="status" aria-live="polite"></p>
             </form>
 
-            <div class="demo-box">
-                <strong>DEMO accounts (local testing only)</strong>
-                Customer: <code>customer@example.com</code> / <code>customer123</code><br>
-                Admin: <code>admin@example.com</code> / <code>admin123</code>
-                <div class="demo-btns">
-                    <button type="button" id="fill-customer">Fill Demo Customer</button>
-                    <button type="button" id="fill-admin">Fill Demo Admin</button>
-                </div>
-            </div>
-
             <p class="signup" id="signup">New to Car Parking? <a href="create-account.html">Create customer account</a></p>
         </section>
     </main>
@@ -402,20 +352,6 @@
             noticeEl.textContent = msg;
             noticeEl.className = 'notice show' + (ok ? ' ok' : '');
         }
-
-        document.querySelector('#fill-customer').addEventListener('click', () => {
-            setRole('customer');
-            emailEl.value = 'customer@example.com';
-            passwordEl.value = 'customer123';
-            showNotice('Demo customer credentials filled. Click "Sign in as customer".', true);
-        });
-
-        document.querySelector('#fill-admin').addEventListener('click', () => {
-            setRole('admin');
-            emailEl.value = 'admin@example.com';
-            passwordEl.value = 'admin123';
-            showNotice('Demo admin credentials filled. Click "Sign in as admin".', true);
-        });
 
         document.querySelector('#login').addEventListener('submit', async e => {
             e.preventDefault();

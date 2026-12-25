@@ -6,7 +6,7 @@ Full-stack Car Parking Management System: HTML/CSS/JS frontend (Vite), Node.js b
 
 - `index.html` — Landing page with live parking locations from MySQL
 - `login.html` — Customer & Admin login (`users` + `user_sessions`)
-- `create-account.html` — Customer registration
+- `create-account.html` — Customer and Admin registration (`users` table in MySQL)
 - `forget-password.html` — Forgot password: sends a 6-digit reset code to the user's email (Gmail SMTP), then updates the password in MySQL
 - `customer.html` — Customer dashboard: search locations, date/time/duration, live slot availability, total charges, **UPI demo payment**, booking history and cancellation
 - `admin.html` — Protected Admin dashboard: add/edit parking locations (address, photo, price), manage slots, view available/booked slots, customer bookings, **UPI ID + QR upload**, payment status, confirm payment / cancel
@@ -16,10 +16,11 @@ Full-stack Car Parking Management System: HTML/CSS/JS frontend (Vite), Node.js b
 - `parking-backend/.env.example` — Environment config template
 - `start-local.js` — Runs backend (`:3000`) and Vite frontend (`:5173`) together
 
-## Demo Accounts (local testing only)
+## Accounts and Parking Data
 
-- **Admin**: `admin@example.com` / `admin123`
-- **Customer**: `customer@example.com` / `customer123`
+- No demo accounts are preloaded in the database. Register a customer or admin account from `create-account.html`; it is saved in the `users` table in MySQL.
+- Admins add parking locations from the Admin dashboard; locations, slots and their details are saved in MySQL and shown on the customer page.
+- Running `parking-backend/setup.sql` on an empty database adds sample data (3 locations, 18 slots, UPI ID `carparking.demo@upi`, one confirmed demo booking and one pending demo booking). It is not needed for normal use.
 
 ## Database Tables
 
@@ -29,7 +30,6 @@ Full-stack Car Parking Management System: HTML/CSS/JS frontend (Vite), Node.js b
 - Booking date/time is stored and shown as the parking location's local time (no UTC shift).
 - Past date/time bookings are rejected by the backend. The default arrival time rolls to tomorrow after 11 PM.
 - Unpaid `pending_payment` bookings expire automatically when their arrival time passes (checks every minute and before each API request); the slot becomes free and the pending payment is marked failed.
-- Sample data includes 3 locations, 18 slots, UPI ID `carparking.demo@upi`, one confirmed demo booking and one pending demo booking.
 
 ## Forgot Password Flow (Email Code)
 

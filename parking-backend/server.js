@@ -111,8 +111,7 @@ function sanitizePhoto(val) {
 }
 
 function sanitizeVehicleNumber(val) {
-  const clean = String(val || '').toUpperCase().replace(/[^A-Z0-9 -]/g, '').trim().slice(0, 24);
-  return clean || 'DEMO-CAR';
+  return String(val || '').toUpperCase().replace(/[^A-Z0-9 -]/g, '').trim().slice(0, 24);
 }
 
 function inferMethodFromRef(ref) {
@@ -218,16 +217,6 @@ function send(res, code, data) {
   setCors(res);
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(data));
-}
-
-async function demoUser(conn, role) {
-  const email = role === 'admin' ? 'admin@example.com' : 'customer@example.com';
-  const [rows] = await conn.query('SELECT id, full_name, email, role FROM users WHERE email=? AND role=? LIMIT 1', [email, role]);
-  if (!rows.length) {
-    const [anyRole] = await conn.query('SELECT id, full_name, email, role FROM users WHERE role=? ORDER BY id ASC LIMIT 1', [role]);
-    return anyRole[0] || null;
-  }
-  return rows[0];
 }
 
 async function getAuthUser(req, db = pool) {
@@ -615,18 +604,12 @@ createServer(async (req, res) => {
 
     if (req.method === 'GET' && path === '/api/upi') {
       const locationId = q.get('locationId');
-      let adminId;
-      if (/^\d+$/.test(locationId || '')) {
-        const [locs] = await pool.query('SELECT admin_id FROM parking_locations WHERE id=? AND is_active=1 LIMIT 1', [locationId]);
-        if (!locs.length) throw httpError(404, 'Parking location not found.');
-        adminId = locs[0].admin_id;
+      if (!/^\d+$/.test(locationId || '')) {
+        return send(res, 200, { configured: false, upi_id: '', qr_image: '', updated_at: null, demo: true });
       }
-      if (!adminId) {
-        const admin = await demoUser(pool, 'admin');
-        if (!admin) return send(res, 200, { configured: false, upi_id: '', qr_image: '', updated_at: null, demo: true });
-        adminId = admin.id;
-      }
-      return send(res, 200, await readUpiSettings(adminId));
+      const [locs] = await pool.query('SELECT admin_id FROM parking_locations WHERE id=? AND is_active=1 LIMIT 1', [locationId]);
+      if (!locs.length) throw httpError(404, 'Parking location not found.');
+      return send(res, 200, await readUpiSettings(locs[0].admin_id));
     }
 
     if (req.method === 'GET' && path === '/api/admin/upi') {
@@ -1063,20 +1046,13 @@ createServer(async (req, res) => {
 
       if (mine) {
         const authUser = await getAuthUser(req);
-        if (authUser) {
-          where.push('b.customer_id = ?');
-          params.push(authUser.id);
-        } else if (String(req.headers.authorization || '').startsWith('Bearer ')) {
-          throw httpError(401, 'Your session has expired. Please sign in again.');
-        } else {
-          const demo = await demoUser(pool, 'customer');
-          if (demo) {
-            where.push('b.customer_id = ?');
-            params.push(demo.id);
-          } else {
-            where.push('1 = 0');
-          }
+        if (!authUser) {
+          throw httpError(401, String(req.headers.authorization || '').startsWith('Bearer ')
+            ? 'Your session has expired. Please sign in again.'
+            : 'Please sign in to view your bookings.');
         }
+        where.push('b.customer_id = ?');
+        params.push(authUser.id);
       } else {
         await requireAdmin(req);
       }
@@ -1146,6 +1122,14 @@ createServer(async (req, res) => {
       if (!rawSlot) throw httpError(400, 'Please choose a parking slot.');
       const slotCode = /^\d+$/.test(rawSlot) ? 'P' + rawSlot.padStart(2, '0') : rawSlot;
       const vehicleNumber = sanitizeVehicleNumber(x.vehicleNumber);
+      if (!vehicleNumber) throw httpError(400, 'Please enter a valid vehicle number.');
+
+      const customer = await getAuthUser(req);
+      if (!customer) {
+        throw httpError(401, String(req.headers.authorization || '').startsWith('Bearer ')
+          ? 'Your session has expired. Please sign in again.'
+          : 'Please sign in to book a parking slot.');
+      }
 
       conn = await pool.getConnection();
       await conn.beginTransaction();
@@ -1168,13 +1152,6 @@ createServer(async (req, res) => {
         [slots[0].id, end, start]
       );
       if (occupied.length) throw httpError(409, `Slot ${slotCode} is already booked for this time. Please choose another slot.`);
-
-      const authUser = await getAuthUser(req, conn);
-      if (!authUser && String(req.headers.authorization || '').startsWith('Bearer ')) {
-        throw httpError(401, 'Your session has expired. Please sign in again.');
-      }
-      const customer = authUser || await demoUser(conn, 'customer');
-      if (!customer) throw httpError(401, 'Please sign in to book a parking slot.');
 
       const shortId = randomUUID().replaceAll('-', '').slice(0, 10).toUpperCase();
       const bookingCode = `CP-${shortId}`;

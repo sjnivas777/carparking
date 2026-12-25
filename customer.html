@@ -649,7 +649,7 @@
                 <a class="hide-sm" href="#places-section">Find parking</a>
                 <a class="hide-sm" href="#booking-area">Book slot</a>
                 <a href="#my-bookings">My bookings</a>
-                <span class="welcome-name" id="welcome-name">Demo driver</span>
+                <span class="welcome-name" id="welcome-name" hidden></span>
                 <button class="theme" id="theme" type="button">☾ Dark</button>
                 <a href="login.html" id="auth-link">Sign in</a>
             </div>
@@ -867,7 +867,9 @@
         const user = getUser();
         const authLink = document.querySelector('#auth-link');
         if (user) {
-            document.querySelector('#welcome-name').textContent = 'Welcome, ' + user.name.split(' ')[0];
+            const welcomeEl = document.querySelector('#welcome-name');
+            welcomeEl.textContent = 'Welcome, ' + user.name.split(' ')[0];
+            welcomeEl.hidden = false;
             authLink.textContent = 'Sign out';
             authLink.href = '#';
             authLink.addEventListener('click', async e => {
@@ -879,6 +881,7 @@
             document.querySelector('#history-note').textContent = `Showing bookings for ${user.email} (saved in MySQL).`;
         } else {
             document.querySelector('#history-note').textContent = 'Sign in to see your personal booking history.';
+            document.querySelector('#history-list').innerHTML = '<div class="empty-admin">Please <a href="login.html?role=customer" style="color:var(--deep);font-weight:700">sign in</a> to view your booking history.</div>';
         }
 
         // Initialize date/time inputs
@@ -1189,6 +1192,11 @@
 
         document.querySelector('#continue').addEventListener('click', async () => {
             if (!selected || !selectedSlotCode) return;
+            if (!user) {
+                showToast('Please sign in to book a parking slot.');
+                setTimeout(() => { window.location.href = 'login.html?role=customer'; }, 900);
+                return;
+            }
             const vehicle = vehicleEl.value.trim().toUpperCase();
             if (!vehicle) {
                 vehicleEl.focus();
@@ -1265,6 +1273,10 @@
         // Booking History
         async function loadHistory() {
             const listEl = document.querySelector('#history-list');
+            if (!user) {
+                listEl.innerHTML = '<div class="empty-admin">Please <a href="login.html?role=customer" style="color:var(--deep);font-weight:700">sign in</a> to view your booking history.</div>';
+                return;
+            }
             const qs = new URLSearchParams({ mine: '1' });
             if (historyStatus) qs.set('status', historyStatus);
             try {
@@ -1361,7 +1373,8 @@
         // Initial load
         (async () => {
             try {
-                await Promise.all([loadLocations(), loadHistory(), loadNotices()]);
+                await Promise.all([loadLocations(), loadNotices()]);
+                if (user) await loadHistory();
                 const targetLocId = params.get('locationId');
                 if (targetLocId) {
                     const found = cachedLocations.find(l => l.id === targetLocId);
