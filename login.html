@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#D3D3FF">
+    <title>Sign in · Car Parking</title>
+    <style>
+        :root {
+            --lav: #D3D3FF;
+            --pur: #CEB5FF;
+            --sky: #8EC1DE;
+            --blue: #80A8FF;
+            --bg: #f7f7ff;
+            --card: #fff;
+            --ink: #25243b;
+            --muted: #74758c;
+            --line: #e4e3f1;
+            --soft: #f2f1ff;
+            --accent: #506fc9
+        }
+
+        :root[data-theme=dark] {
+            color-scheme: dark;
+            --bg: #171827;
+            --card: #232438;
+            --ink: #f1f0ff;
+            --muted: #b5b3cb;
+            --line: #414158;
+            --soft: #2c2c46;
+            --accent: #a0b9ff
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 22px;
+            display: grid;
+            place-items: center;
+            background: var(--bg);
+            color: var(--ink);
+            font: 14px Inter, system-ui, sans-serif
+        }
+
+        .shell {
+            width: min(920px, 100%);
+            min-height: 580px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px #302b5c12
+        }
+
+        .welcome {
+            padding: 38px;
+            background: linear-gradient(145deg, var(--lav), var(--pur) 58%, var(--sky));
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #292744
+        }
+
+        .welcome a {
+            color: #292744;
+            font-weight: 800;
+            text-decoration: none
+        }
+
+        .welcome h1 {
+            font: 46px/1.05 Georgia, serif;
+            margin: 14px 0
+        }
+
+        .welcome p {
+            color: #41405d;
+            line-height: 1.65;
+            font-size: 13px
+        }
+
+        .form {
+            padding: 34px clamp(24px, 5vw, 56px);
+            align-self: center
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px
+        }
+
+        .back-link {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none
+        }
+
+        .theme,
+        .role button {
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 8px 14px;
+            background: var(--card);
+            color: var(--muted);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .role {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px
+        }
+
+        .role button.active {
+            background: var(--pur);
+            border-color: transparent;
+            color: #292744;
+            font-weight: 700
+        }
+
+        h2 {
+            font: 31px Georgia, serif;
+            margin: 6px 0
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 0 0 16px
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 650;
+            margin: 13px 0 6px
+        }
+
+        input[type=email],
+        input[type=password] {
+            width: 100%;
+            height: 43px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--ink);
+            padding: 0 12px;
+            font: inherit;
+            font-size: 13px;
+            outline: none
+        }
+
+        input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px #80a8ff2b
+        }
+
+        .opts {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            margin: 14px 0
+        }
+
+        .opts label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            font-weight: 500
+        }
+
+        .opts input {
+            accent-color: #617fdf
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 700
+        }
+
+        .submit {
+            width: 100%;
+            height: 44px;
+            border: 0;
+            border-radius: 8px;
+            background: linear-gradient(100deg, var(--blue), var(--sky));
+            color: #202746;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer
+        }
+
+        .submit:disabled {
+            opacity: .6;
+            cursor: wait
+        }
+
+        .demo-box {
+            margin-top: 16px;
+            padding: 12px;
+            border: 1px dashed var(--line);
+            border-radius: 10px;
+            background: var(--soft);
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        .demo-box strong {
+            color: var(--ink);
+            display: block;
+            margin-bottom: 6px
+        }
+
+        .demo-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px
+        }
+
+        .demo-btns button {
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            border-radius: 7px;
+            padding: 6px 10px;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .demo-btns button:hover {
+            border-color: var(--blue);
+            color: var(--accent)
+        }
+
+        .signup {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 16px
+        }
+
+        .notice {
+            font-size: 12px;
+            color: #b43c5b;
+            background: #ffeef2;
+            border: 1px solid #f7c7d2;
+            border-radius: 8px;
+            padding: 9px 11px;
+            margin-top: 12px;
+            display: none;
+            text-align: center
+        }
+
+        .notice.show {
+            display: block
+        }
+
+        .notice.ok {
+            color: #21663b;
+            background: #eaf9ef;
+            border-color: #bce5ca
+        }
+
+        :root[data-theme=dark] .notice {
+            background: #3d2230;
+            border-color: #6a364b;
+            color: #ffb8cb
+        }
+
+        @media(max-width:680px) {
+            body {
+                padding: 0;
+                background: var(--card)
+            }
+
+            .shell {
+                display: block;
+                min-height: 100vh;
+                border: 0;
+                border-radius: 0;
+                box-shadow: none
+            }
+
+            .welcome {
+                display: none
+            }
+
+            .form {
+                padding: 26px;
+                max-width: 440px;
+                margin: auto
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="shell">
+        <aside class="welcome">
+            <a href="index.html">✳ &nbsp; Car Parking</a>
+            <div>
+                <small>Park smart. Leave stress behind.</small>
+                <h1>Your space,<br>your way.</h1>
+                <p>Sign in with your MySQL-backed account to manage parking visits, view booking history, or run the admin dashboard.</p>
+            </div>
+            <small>Car Parking · Park with peace of mind</small>
+        </aside>
+        <section class="form">
+            <div class="top">
+                <a class="back-link" href="index.html">← Home</a>
+                <button class="theme" id="theme" type="button">☾ Dark</button>
+            </div>
+            <div class="role" role="tablist" aria-label="Account type">
+                <button type="button" class="active" data-role="customer">Customer</button>
+                <button type="button" data-role="admin">Admin</button>
+            </div>
+            <h2 id="title">Welcome back</h2>
+            <p class="hint" id="hint">Sign in to your customer account.</p>
+            <form id="login">
+                <label for="email">Email address</label>
+                <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+                <label for="password">Password</label>
+                <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                <div class="opts">
+                    <label><input type="checkbox" id="remember" checked> Remember me</label>
+                    <a href="forget-password.html">Forgot password?</a>
+                </div>
+                <button class="submit" id="submit" type="submit">Sign in as customer</button>
+                <p class="notice" id="notice" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="demo-box">
+                <strong>DEMO accounts (local testing only)</strong>
+                Customer: <code>customer@example.com</code> / <code>customer123</code><br>
+                Admin: <code>admin@example.com</code> / <code>admin123</code>
+                <div class="demo-btns">
+                    <button type="button" id="fill-customer">Fill Demo Customer</button>
+                    <button type="button" id="fill-admin">Fill Demo Admin</button>
+                </div>
+            </div>
+
+            <p class="signup" id="signup">New to Car Parking? <a href="create-account.html">Create customer account</a></p>
+        </section>
+    </main>
+
+    <script type="module">
+        import { api, initTheme, saveAuth } from './shared/app.js';
+
+        initTheme(document.querySelector('#theme'));
+
+        let role = 'customer';
+        const roleBtns = document.querySelectorAll('[data-role]');
+        const titleEl = document.querySelector('#title');
+        const hintEl = document.querySelector('#hint');
+        const submitBtn = document.querySelector('#submit');
+        const signupEl = document.querySelector('#signup');
+        const noticeEl = document.querySelector('#notice');
+        const emailEl = document.querySelector('#email');
+        const passwordEl = document.querySelector('#password');
+
+        function setRole(next) {
+            role = next === 'admin' ? 'admin' : 'customer';
+            roleBtns.forEach(b => b.classList.toggle('active', b.dataset.role === role));
+            titleEl.textContent = role === 'admin' ? 'Admin sign in' : 'Welcome back';
+            hintEl.textContent = role === 'admin'
+                ? 'Sign in with your administrator credentials.'
+                : 'Sign in to your customer account.';
+            submitBtn.textContent = 'Sign in as ' + role;
+            signupEl.hidden = false;
+            signupEl.innerHTML = role === 'admin'
+                ? 'Need an admin account? <a href="create-account.html?role=admin">Create admin account</a>'
+                : 'New to Car Parking? <a href="create-account.html">Create customer account</a>';
+            noticeEl.className = 'notice';
+        }
+
+        roleBtns.forEach(b => b.addEventListener('click', () => setRole(b.dataset.role)));
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('role') === 'admin') setRole('admin');
+
+        function showNotice(msg, ok = false) {
+            noticeEl.textContent = msg;
+            noticeEl.className = 'notice show' + (ok ? ' ok' : '');
+        }
+
+        document.querySelector('#fill-customer').addEventListener('click', () => {
+            setRole('customer');
+            emailEl.value = 'customer@example.com';
+            passwordEl.value = 'customer123';
+            showNotice('Demo customer credentials filled. Click "Sign in as customer".', true);
+        });
+
+        document.querySelector('#fill-admin').addEventListener('click', () => {
+            setRole('admin');
+            emailEl.value = 'admin@example.com';
+            passwordEl.value = 'admin123';
+            showNotice('Demo admin credentials filled. Click "Sign in as admin".', true);
+        });
+
+        document.querySelector('#login').addEventListener('submit', async e => {
+            e.preventDefault();
+            submitBtn.disabled = true;
+            noticeEl.className = 'notice';
+            try {
+                const res = await api('auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        email: emailEl.value.trim(),
+                        password: passwordEl.value,
+                        role
+                    })
+                });
+                saveAuth(res.token, res.user);
+                showNotice('Signed in! Redirecting...', true);
+                setTimeout(() => {
+                    window.location.href = res.user.role === 'admin' ? 'admin.html' : 'customer.html';
+                }, 250);
+            } catch (err) {
+                showNotice(err.message);
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

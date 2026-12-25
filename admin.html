@@ -1,0 +1,1917 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#D3D3FF">
+    <title>Admin dashboard · Car Parking</title>
+    <style>
+        :root {
+            --lav: #D3D3FF;
+            --pur: #CEB5FF;
+            --sky: #8EC1DE;
+            --blue: #80A8FF;
+            --bg: #f7f7ff;
+            --card: #fff;
+            --ink: #25243b;
+            --muted: #74758c;
+            --line: #e4e3f1;
+            --accent: #536fc3;
+            --soft: #f2f1ff;
+            --ok-bg: #eaf9ef;
+            --ok-ink: #1f6b3a;
+            --warn-bg: #fff5e5;
+            --warn-ink: #915a00;
+            --bad-bg: #ffeef2;
+            --bad-ink: #a6324d;
+            --shadow: 0 14px 40px #302b5c0d
+        }
+
+        :root[data-theme=dark] {
+            color-scheme: dark;
+            --bg: #171827;
+            --card: #232438;
+            --ink: #f1f0ff;
+            --muted: #b5b3cb;
+            --line: #414158;
+            --accent: #a0b9ff;
+            --soft: #2c2c46;
+            --ok-bg: #1d3b29;
+            --ok-ink: #8ee3aa;
+            --warn-bg: #3e311a;
+            --warn-ink: #ffd180;
+            --bad-bg: #3d2230;
+            --bad-ink: #ffb3c4;
+            --shadow: 0 14px 40px #0004
+        }
+
+        * { box-sizing: border-box }
+        html { scroll-behavior: smooth }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif
+        }
+        a { color: inherit; text-decoration: none }
+
+        .layout {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 238px 1fr
+        }
+
+        .sidebar {
+            background: var(--card);
+            border-right: 1px solid var(--line);
+            padding: 22px 15px;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh
+        }
+
+        .brand {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -.04em;
+            padding: 0 8px 22px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .mark {
+            display: inline-grid;
+            place-items: center;
+            width: 29px;
+            height: 29px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--pur), var(--sky));
+            color: #25243b
+        }
+
+        .nav-label {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .14em;
+            font-weight: 750;
+            padding: 8px 10px
+        }
+
+        .nav-link {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 10px 11px;
+            border-radius: 9px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 500;
+            margin: 2px 0;
+            cursor: pointer
+        }
+
+        .nav-link:hover {
+            background: var(--soft);
+            color: var(--ink)
+        }
+
+        .nav-link.active {
+            background: linear-gradient(110deg, var(--lav), #e9e5ff);
+            color: #343256;
+            font-weight: 750
+        }
+
+        :root[data-theme=dark] .nav-link.active {
+            background: linear-gradient(110deg, #3c3d68, #303457);
+            color: #f1f0ff
+        }
+
+        .nav-link .ico {
+            font-size: 14px;
+            width: 18px;
+            text-align: center
+        }
+
+        .side-bottom { margin-top: auto }
+
+        .admin-chip {
+            padding: 11px 10px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            gap: 9px;
+            align-items: center
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            flex: 0 0 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--lav), var(--sky));
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: #343256
+        }
+
+        .admin-meta { min-width: 0 }
+        .admin-chip strong { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+        .admin-chip small { color: var(--muted); font-size: 10px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+
+        .main { min-width: 0 }
+
+        .topbar {
+            height: 64px;
+            padding: 0 clamp(16px, 4vw, 40px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--line);
+            background: var(--card);
+            position: sticky;
+            top: 0;
+            z-index: 10
+        }
+
+        .crumb { font-size: 12px; color: var(--muted) }
+        .crumb strong { color: var(--ink) }
+
+        .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+
+        .top-btn {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--ink);
+            padding: 7px 11px;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap
+        }
+
+        .top-btn.accent { color: var(--accent); font-weight: 700 }
+        .top-btn:hover { border-color: var(--blue) }
+
+        .content {
+            width: min(1160px, 100%);
+            padding: 26px clamp(16px, 4vw, 40px) 52px;
+            margin: auto
+        }
+
+        .demo-banner {
+            display: none;
+            margin-bottom: 16px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--soft);
+            border: 1px solid var(--line);
+            font-size: 12px;
+            color: var(--muted);
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+        .demo-banner.show { display: flex }
+        .demo-banner a { color: var(--accent); font-weight: 700 }
+
+        .welcome {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px
+        }
+
+        .eyebrow {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .15em;
+            color: var(--accent);
+            font-weight: 800
+        }
+
+        h1 {
+            font-size: 28px;
+            letter-spacing: -.05em;
+            margin: 6px 0 4px
+        }
+
+        .welcome p { font-size: 12px; color: var(--muted); margin: 0 }
+        .date { font-size: 11px; color: var(--muted); white-space: nowrap }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 22px
+        }
+
+        .stat {
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--card);
+            box-shadow: var(--shadow)
+        }
+
+        .stat-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 500
+        }
+
+        .stat-icon {
+            width: 28px;
+            height: 28px;
+            flex: 0 0 28px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--lav), var(--sky));
+            color: #343256;
+            font-size: 13px
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 23px;
+            letter-spacing: -.05em;
+            margin-top: 10px
+        }
+
+        .stat small { font-size: 10px; color: var(--muted) }
+
+        .grid {
+            display: grid;
+            grid-template-columns: minmax(290px, .88fr) minmax(340px, 1.12fr);
+            gap: 16px;
+            align-items: start
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--card);
+            padding: 20px;
+            box-shadow: var(--shadow)
+        }
+
+        .panel + .panel,
+        .section-block { margin-top: 18px }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap
+        }
+
+        .panel h2 { font-size: 16px; letter-spacing: -.025em; margin: 0 0 4px }
+        .panel-head p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5 }
+
+        .count {
+            border-radius: 999px;
+            background: var(--soft);
+            color: var(--accent);
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 750;
+            white-space: nowrap
+        }
+
+        .field { margin-bottom: 12px }
+        label { display: block; font-size: 11px; font-weight: 700; margin: 0 0 5px }
+
+        .input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            height: 39px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--ink);
+            font: inherit;
+            font-size: 12px;
+            padding: 0 11px;
+            outline: none
+        }
+
+        .field textarea { height: 64px; resize: vertical; padding: 9px 11px }
+        .input:focus, .field select:focus, .field textarea:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px #80a8ff24
+        }
+
+        .help { font-size: 10px; color: var(--muted); margin-top: 4px }
+        .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+
+        .security-options { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 4px }
+        .security-option {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            padding: 8px;
+            background: var(--soft);
+            font-size: 11px;
+            font-weight: 600;
+            margin: 0;
+            cursor: pointer
+        }
+        .security-option input { width: auto; height: auto; margin: 0; accent-color: var(--accent) }
+
+        .security-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px }
+        .security-badge {
+            border-radius: 999px;
+            padding: 3px 7px;
+            background: var(--soft);
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 650
+        }
+
+        .upload {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px dashed #bcbada;
+            border-radius: 9px;
+            padding: 11px;
+            background: var(--soft)
+        }
+
+        .upload-preview {
+            width: 50px;
+            height: 46px;
+            flex: 0 0 50px;
+            border-radius: 7px;
+            background: linear-gradient(135deg, var(--lav), var(--sky));
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            overflow: hidden;
+            color: #25243b
+        }
+        .upload-preview img { width: 100%; height: 100%; object-fit: cover }
+        .upload-copy { min-width: 0 }
+        .upload-copy strong { display: block; font-size: 11px }
+        .upload-copy small { display: block; color: var(--muted); font-size: 10px; margin-top: 3px }
+        .upload input { max-width: 190px; font-size: 10px; margin-top: 5px }
+
+        .form-actions { display: flex; gap: 8px; margin-top: 14px }
+
+        .btn {
+            height: 38px;
+            border: 0;
+            border-radius: 8px;
+            padding: 0 14px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px
+        }
+        .btn-primary {
+            background: linear-gradient(105deg, var(--blue), var(--sky));
+            color: #202746;
+            flex: 1
+        }
+        .btn-primary:hover { filter: saturate(1.12) }
+        .btn-secondary {
+            background: var(--soft);
+            color: var(--ink);
+            border: 1px solid var(--line)
+        }
+        .btn-sm {
+            height: 29px;
+            padding: 0 10px;
+            font-size: 11px;
+            border-radius: 7px;
+            font-weight: 650
+        }
+        .btn-danger {
+            background: var(--bad-bg);
+            color: var(--bad-ink);
+            border: 1px solid transparent
+        }
+        .btn-ok {
+            background: var(--ok-bg);
+            color: var(--ok-ink);
+            border: 1px solid transparent
+        }
+
+        .feedback { min-height: 16px; font-size: 11px; color: var(--accent); margin: 9px 0 0; font-weight: 600 }
+        .feedback.err { color: var(--bad-ink) }
+
+        .locations { display: grid; gap: 10px }
+
+        .location-card {
+            display: grid;
+            grid-template-columns: 76px 1fr auto;
+            gap: 12px;
+            align-items: center;
+            padding: 11px;
+            border: 1px solid var(--line);
+            border-radius: 11px
+        }
+
+        .loc-image {
+            width: 76px;
+            height: 66px;
+            border-radius: 8px;
+            background: linear-gradient(140deg, var(--lav), var(--sky));
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            font-size: 20px;
+            color: #25243b
+        }
+        .loc-image img { width: 100%; height: 100%; object-fit: cover }
+
+        .loc-info { min-width: 0 }
+        .loc-info strong { font-size: 13px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+        .address { font-size: 11px; color: var(--muted); margin: 3px 0 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+        .loc-meta { display: flex; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 10px }
+        .loc-meta b { color: var(--ink) }
+
+        .loc-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px }
+
+        .loc-price {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--accent);
+            white-space: nowrap;
+            text-align: right
+        }
+        .loc-price small { display: block; font-size: 10px; font-weight: 500; color: var(--muted) }
+
+        /* Slots section */
+        .slot-toolbar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 14px
+        }
+        .slot-toolbar select,
+        .slot-toolbar input {
+            height: 36px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--ink);
+            font: inherit;
+            font-size: 12px;
+            padding: 0 10px
+        }
+        .slot-toolbar select { min-width: 210px }
+
+        .slot-legend {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 12px
+        }
+        .slot-legend span { display: inline-flex; align-items: center; gap: 5px }
+        .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block }
+        .dot.free { background: var(--ok-bg); border: 1px solid var(--ok-ink) }
+        .dot.busy { background: var(--lav); border: 1px solid var(--accent) }
+        .dot.off { background: var(--bad-bg); border: 1px solid var(--bad-ink) }
+
+        .admin-slot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+            gap: 8px
+        }
+
+        .slot-tile {
+            border: 1px solid var(--ok-ink);
+            background: var(--ok-bg);
+            color: var(--ok-ink);
+            border-radius: 9px;
+            padding: 10px 8px;
+            text-align: center;
+            cursor: pointer;
+            font: inherit;
+            transition: transform .12s
+        }
+        .slot-tile:hover { transform: translateY(-2px) }
+        .slot-tile strong { display: block; font-size: 13px }
+        .slot-tile small { display: block; font-size: 10px; margin-top: 2px; opacity: .9 }
+        .slot-tile.busy {
+            border-color: var(--accent);
+            background: var(--soft);
+            color: var(--accent)
+        }
+        .slot-tile.inactive {
+            border-color: var(--bad-ink);
+            background: var(--bad-bg);
+            color: var(--bad-ink)
+        }
+
+        /* Bookings table */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 14px
+        }
+        .filter-bar input {
+            flex: 1;
+            min-width: 190px;
+            height: 36px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--ink);
+            font: inherit;
+            font-size: 12px;
+            padding: 0 11px
+        }
+        .pill {
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--muted);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer
+        }
+        .pill.active {
+            background: var(--pur);
+            border-color: transparent;
+            color: #292744;
+            font-weight: 750
+        }
+
+        .table-wrap { overflow-x: auto }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 780px
+        }
+        th, td {
+            text-align: left;
+            padding: 11px 9px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+        th {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--muted);
+            font-weight: 750
+        }
+        td small { display: block; color: var(--muted); font-size: 10px; margin-top: 2px }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 750;
+            white-space: nowrap
+        }
+        .status-confirmed, .status-paid { background: var(--ok-bg); color: var(--ok-ink) }
+        .status-pending_payment, .status-pending { background: var(--warn-bg); color: var(--warn-ink) }
+        .status-cancelled, .status-refunded { background: var(--bad-bg); color: var(--bad-ink) }
+        .status-completed { background: var(--soft); color: var(--accent) }
+
+        .demo-pill {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: .05em;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: var(--soft);
+            color: var(--accent);
+            border: 1px solid var(--line);
+            margin-left: 4px
+        }
+
+        .row-actions { display: flex; gap: 5px; flex-wrap: wrap }
+
+        .empty {
+            border: 1px dashed var(--line);
+            border-radius: 10px;
+            text-align: center;
+            padding: 28px 16px;
+            color: var(--muted);
+            font-size: 12px
+        }
+        .empty b { display: block; color: var(--ink); font-size: 13px; margin-bottom: 4px }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: #14142799;
+            display: none;
+            place-items: center;
+            padding: 18px
+        }
+        .modal-backdrop.show { display: grid }
+        .modal {
+            width: min(520px, 100%);
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 24px 70px #0004
+        }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px
+        }
+        .modal-head h3 { margin: 0; font-size: 16px }
+        .close-x {
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px
+        }
+
+        .notice-form {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 10px;
+            margin-bottom: 14px
+        }
+        .notice-list { display: grid; gap: 9px }
+        .notice-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--soft)
+        }
+        .notice-item.hidden { opacity: .65 }
+        .notice-item h4 { margin: 0 0 3px; font-size: 13px }
+        .notice-item p { margin: 0 0 5px; font-size: 11px; color: var(--muted); line-height: 1.5 }
+        .notice-item small { font-size: 10px; color: var(--accent); font-weight: 600 }
+        @media(max-width:700px) { .notice-form { grid-template-columns: 1fr } }
+
+        .auth-gate {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: var(--bg)
+        }
+        .auth-gate-card {
+            width: min(420px, 100%);
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 26px;
+            text-align: center;
+            box-shadow: var(--shadow)
+        }
+        .auth-gate-card h2 { margin: 10px 0 6px; font-size: 20px }
+        .auth-gate-card p { margin: 0 0 18px; color: var(--muted); font-size: 12px; line-height: 1.6 }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 50;
+            background: #343256;
+            color: #fff;
+            border-radius: 9px;
+            padding: 11px 16px;
+            font-size: 12px;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: .2s;
+            pointer-events: none;
+            box-shadow: var(--shadow)
+        }
+        .toast.show { opacity: 1; transform: none }
+
+        @media(max-width:1000px) {
+            .stats { grid-template-columns: 1fr 1fr }
+            .grid { grid-template-columns: 1fr }
+        }
+
+        @media(max-width:800px) {
+            .layout { grid-template-columns: 1fr }
+            .sidebar {
+                position: static;
+                height: auto;
+                padding: 12px 14px;
+                flex-direction: row;
+                align-items: center;
+                gap: 10px;
+                border-right: 0;
+                border-bottom: 1px solid var(--line);
+                overflow-x: auto;
+                scrollbar-width: none;
+                -ms-overflow-style: none
+            }
+            .sidebar::-webkit-scrollbar { display: none }
+            .brand { padding: 0; margin-right: 4px; font-size: 0 }
+            .brand .mark { font-size: 15px }
+            .nav-label, .side-bottom { display: none }
+            .sidebar nav { display: flex; gap: 4px; flex: 1 }
+            .nav-link { padding: 8px 10px; white-space: nowrap; font-size: 11px }
+        }
+
+        @media(max-width:520px) {
+            .stats { grid-template-columns: 1fr 1fr; gap: 9px }
+            .two, .security-options { grid-template-columns: 1fr }
+            .location-card { grid-template-columns: 58px 1fr; }
+            .loc-price { grid-column: 1 / -1; text-align: left; display: flex; gap: 6px; align-items: baseline }
+            .welcome { flex-direction: column; align-items: start }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <a class="brand" href="index.html"><span class="mark">✳</span><span>Car Parking</span></a>
+            <div class="nav-label">Workspace</div>
+            <nav id="side-nav">
+                <a class="nav-link active" href="#top" data-nav="top"><span class="ico">▦</span><span>Dashboard</span></a>
+                <a class="nav-link" href="#add-location" data-nav="add-location"><span class="ico">＋</span><span>Add parking</span></a>
+                <a class="nav-link" href="#locations-panel" data-nav="locations-panel"><span class="ico">⌖</span><span>Locations</span></a>
+                <a class="nav-link" href="#slots-section" data-nav="slots-section"><span class="ico">▤</span><span>Manage slots</span></a>
+                <a class="nav-link" href="#bookings-section" data-nav="bookings-section"><span class="ico">◷</span><span>Bookings</span></a>
+                <a class="nav-link" href="#notices-section" data-nav="notices-section"><span class="ico">!</span><span>Notices</span></a>
+                <a class="nav-link" href="#upi-section" data-nav="upi-section"><span class="ico">₹</span><span>UPI settings</span></a>
+            </nav>
+            <div class="side-bottom">
+                <div class="admin-chip">
+                    <span class="avatar" id="admin-avatar">A</span>
+                    <span class="admin-meta">
+                        <strong id="admin-name">Administrator</strong>
+                        <small id="admin-email">Parking manager</small>
+                    </span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main" id="top">
+            <header class="topbar">
+                <div class="crumb">Admin Workspace &nbsp;›&nbsp; <strong id="crumb-label">Dashboard</strong></div>
+                <div class="top-actions">
+                    <a class="top-btn accent" href="customer.html">Customer view</a>
+                    <a class="top-btn" href="index.html">Website ↗</a>
+                    <button class="top-btn" id="theme" type="button">☾ Dark</button>
+                    <button class="top-btn" id="auth-btn" type="button">Sign in</button>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="demo-banner" id="demo-banner" style="display:none">
+                    <span>Protected admin session active.</span>
+                </div>
+
+                <section class="welcome">
+                    <div>
+                        <div class="eyebrow">Admin workspace · MySQL connected</div>
+                        <h1>Parking dashboard</h1>
+                        <p>Manage parking locations, hourly prices, slot availability, and customer bookings.</p>
+                    </div>
+                    <span class="date" id="today"></span>
+                </section>
+
+                <section class="stats">
+                    <article class="stat">
+                        <div class="stat-head"><span>Parking locations</span><span class="stat-icon">⌖</span></div>
+                        <strong id="stat-locations">0</strong>
+                        <small>Active listings in MySQL</small>
+                    </article>
+                    <article class="stat">
+                        <div class="stat-head"><span>Active parking slots</span><span class="stat-icon">▤</span></div>
+                        <strong id="stat-slots">0</strong>
+                        <small id="stat-slots-sub">Across all locations</small>
+                    </article>
+                    <article class="stat">
+                        <div class="stat-head"><span>Active bookings</span><span class="stat-icon">◷</span></div>
+                        <strong id="stat-bookings">0</strong>
+                        <small id="stat-bookings-sub">Confirmed &amp; pending</small>
+                    </article>
+                    <article class="stat">
+                        <div class="stat-head"><span>Demo revenue</span><span class="stat-icon">₹</span></div>
+                        <strong id="stat-revenue">₹0</strong>
+                        <small>Demo payments only (no real money)</small>
+                    </article>
+                </section>
+
+                <div class="grid">
+                    <section class="panel" id="add-location">
+                        <div class="panel-head">
+                            <div>
+                                <h2>Add a parking location</h2>
+                                <p>Add a new lot with hourly rate, slot count, and security info.</p>
+                            </div>
+                            <span class="count">* Required</span>
+                        </div>
+                        <form id="location-form">
+                            <div class="field">
+                                <label for="name">Location name *</label>
+                                <input class="input" id="name" name="name" placeholder="e.g. Railway Station Parking" required maxlength="100">
+                            </div>
+                            <div class="two">
+                                <div class="field">
+                                    <label for="address">Street address *</label>
+                                    <input class="input" id="address" name="address" placeholder="Street, area" required maxlength="180">
+                                </div>
+                                <div class="field">
+                                    <label for="city">City *</label>
+                                    <input class="input" id="city" name="city" value="Tirupur" required maxlength="80">
+                                </div>
+                            </div>
+                            <div class="two">
+                                <div class="field">
+                                    <label for="slots">Initial slots *</label>
+                                    <input class="input" id="slots" name="slots" type="number" min="1" max="200" step="1" placeholder="e.g. 12" required>
+                                </div>
+                                <div class="field">
+                                    <label for="price">Price per hour (₹) *</label>
+                                    <input class="input" id="price" name="price" type="number" min="0" step="0.5" placeholder="e.g. 40" required>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="kind">Parking type</label>
+                                <select id="kind" name="kind">
+                                    <option>Covered parking</option>
+                                    <option>Open-air parking</option>
+                                    <option>Multi-level garage</option>
+                                    <option>Private driveway</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>Parking security features</label>
+                                <div class="security-options">
+                                    <label class="security-option"><input type="checkbox" name="security" value="CCTV"> CCTV monitoring</label>
+                                    <label class="security-option"><input type="checkbox" name="security" value="Security guard"> Security guard</label>
+                                    <label class="security-option"><input type="checkbox" name="security" value="Gated access"> Gated access</label>
+                                    <label class="security-option"><input type="checkbox" name="security" value="Well lit"> Well lit</label>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="description">Notes for drivers</label>
+                                <textarea id="description" name="description" placeholder="Entry instructions or landmark details (optional)" maxlength="400"></textarea>
+                            </div>
+                            <div class="field">
+                                <label for="photo">Location photo (optional)</label>
+                                <div class="upload">
+                                    <div class="upload-preview" id="preview">⌖</div>
+                                    <div class="upload-copy">
+                                        <strong>Upload a parking photo</strong>
+                                        <small>Resized automatically before saving to MySQL</small>
+                                        <input id="photo" name="photo" type="file" accept="image/*">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn-primary" type="submit">＋ Add location</button>
+                                <button class="btn btn-secondary" type="reset">Clear</button>
+                            </div>
+                            <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+                        </form>
+                    </section>
+
+                    <section class="panel" id="locations-panel">
+                        <div class="panel-head">
+                            <div>
+                                <h2>Your parking locations</h2>
+                                <p>Saved directly in MySQL database (<strong>car_parking_full</strong>)</p>
+                            </div>
+                            <span class="count" id="list-count">0 locations</span>
+                        </div>
+                        <div class="locations" id="location-list">
+                            <div class="empty">Loading locations from MySQL...</div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Slot Management Section -->
+                <section class="panel section-block" id="slots-section">
+                    <div class="panel-head">
+                        <div>
+                            <h2>Manage parking slots</h2>
+                            <p>Click any slot tile to toggle between <b>Active</b> and <b>Maintenance (disabled)</b>. Changes save immediately in MySQL.</p>
+                        </div>
+                        <span class="count" id="slot-summary-badge">Select location</span>
+                    </div>
+                    <div class="slot-toolbar">
+                        <select id="slot-location-select" aria-label="Select parking location for slot management"></select>
+                        <button class="btn btn-secondary btn-sm" type="button" id="add-1-slot">＋ Add 1 slot</button>
+                        <button class="btn btn-secondary btn-sm" type="button" id="add-5-slots">＋ Add 5 slots</button>
+                        <input id="custom-slot-code" placeholder="Custom code (e.g. V01)" maxlength="12" style="width:155px">
+                        <button class="btn btn-primary btn-sm" type="button" id="add-custom-slot" style="flex:0 0 auto;white-space:nowrap">Add custom</button>
+                    </div>
+                    <div class="slot-legend">
+                        <span><i class="dot free"></i> Active slot</span>
+                        <span><i class="dot busy"></i> Has active booking</span>
+                        <span><i class="dot off"></i> Disabled / Maintenance</span>
+                    </div>
+                    <div class="admin-slot-grid" id="admin-slot-grid">
+                        <div class="empty" style="grid-column:1/-1">Choose a location to view and manage its slots.</div>
+                    </div>
+                </section>
+
+                <!-- Bookings Management Section -->
+                <section class="panel section-block" id="bookings-section">
+                    <div class="panel-head">
+                        <div>
+                            <h2>Customer bookings</h2>
+                            <p>View, filter, confirm, complete, or cancel reservations saved in MySQL. <span class="demo-pill">DEMO PAYMENTS ONLY</span></p>
+                        </div>
+                        <span class="count" id="booking-count">0 bookings</span>
+                    </div>
+                    <div class="filter-bar">
+                        <input id="booking-search" placeholder="Search booking code, location, slot, vehicle, customer...">
+                        <button class="pill active" type="button" data-status="">All</button>
+                        <button class="pill" type="button" data-status="confirmed">Confirmed</button>
+                        <button class="pill" type="button" data-status="pending_payment">Pending</button>
+                        <button class="pill" type="button" data-status="completed">Completed</button>
+                        <button class="pill" type="button" data-status="cancelled">Cancelled</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Booking</th>
+                                    <th>Customer &amp; Vehicle</th>
+                                    <th>Location &amp; Slot</th>
+                                    <th>Date &amp; Time</th>
+                                    <th>Amount &amp; Demo Payment</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookings-tbody">
+                                <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">Loading bookings...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- UPI Payment Settings Section -->
+                <section class="panel section-block" id="upi-section">
+                    <div class="panel-head">
+                        <div>
+                            <h2>UPI payment settings</h2>
+                            <p>Customers see this UPI ID and QR code at checkout. <span class="demo-pill">DEMO PAYMENTS ONLY</span></p>
+                        </div>
+                        <span class="count" id="upi-saved-badge">Loading...</span>
+                    </div>
+                    <div class="two">
+                        <form id="upi-form">
+                            <div class="field">
+                                <label for="upi-id">Admin UPI ID *</label>
+                                <input class="input" id="upi-id" placeholder="e.g. yourname@upi" maxlength="120" required>
+                            </div>
+                            <div class="field">
+                                <label for="upi-qr">UPI QR code image</label>
+                                <div class="upload">
+                                    <div class="upload-preview" id="upi-qr-preview" style="width:72px;height:72px;flex-basis:72px;background:#fff">⌗</div>
+                                    <div class="upload-copy">
+                                        <strong>Upload UPI QR image</strong>
+                                        <small>PNG/JPG from your UPI app. Shown to customers at checkout.</small>
+                                        <input id="upi-qr" type="file" accept="image/*">
+                                    </div>
+                                </div>
+                                <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-weight:600;font-size:11px;color:var(--muted)">
+                                    <input type="checkbox" id="upi-qr-remove"> Remove saved QR code
+                                </label>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn-primary" type="submit">Save UPI details</button>
+                            </div>
+                            <p class="feedback" id="upi-feedback" role="status" aria-live="polite"></p>
+                        </form>
+                        <div class="panel" style="background:var(--soft);border-radius:10px;padding:14px;box-shadow:none">
+                            <strong style="font-size:12px">Customer checkout preview</strong>
+                            <div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.8">
+                                UPI ID: <b id="upi-preview-id" style="color:var(--ink);word-break:break-all">—</b><br>
+                                QR code: <b id="upi-preview-qr" style="color:var(--ink)">—</b><br>
+                                Payment status stays <b style="color:var(--ink)">Pending</b> until you confirm the booking after checking the receipt.
+                            </div>
+                            <div id="upi-preview-qr-img" style="margin-top:10px"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Parking Notices Section -->
+                <section class="panel section-block" id="notices-section">
+                    <div class="panel-head">
+                        <div>
+                            <h2>Parking notices</h2>
+                            <p>Publish announcements visible to customers on the booking page (stored in MySQL <strong>parking_notices</strong>).</p>
+                        </div>
+                        <span class="count" id="notice-count">0 notices</span>
+                    </div>
+                    <form id="notice-form" style="margin-bottom:16px">
+                        <div class="notice-form">
+                            <div>
+                                <label for="notice-title">Notice title *</label>
+                                <input class="input" id="notice-title" placeholder="e.g. Gate B Maintenance Tomorrow" required maxlength="120">
+                            </div>
+                            <div>
+                                <label for="notice-location">Target location</label>
+                                <select class="input" id="notice-location">
+                                    <option value="">All locations</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="notice-message">Message *</label>
+                            <textarea id="notice-message" placeholder="Write a helpful note for drivers..." required maxlength="800" style="width:100%;min-height:60px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;padding:9px 11px;resize:vertical"></textarea>
+                        </div>
+                        <div class="form-actions" style="margin-top:8px">
+                            <button class="btn btn-primary" type="submit" style="flex:0 0 auto;white-space:nowrap">＋ Post notice</button>
+                        </div>
+                    </form>
+                    <div class="notice-list" id="notice-list">
+                        <div class="empty">Loading notices...</div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Location Modal -->
+    <div class="modal-backdrop" id="edit-modal">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+            <div class="modal-head">
+                <h3 id="edit-modal-title">Edit parking location &amp; price</h3>
+                <button class="close-x" type="button" data-close-modal="edit-modal">×</button>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                <div class="field">
+                    <label for="edit-name">Location name *</label>
+                    <input class="input" id="edit-name" required maxlength="100">
+                </div>
+                <div class="two">
+                    <div class="field">
+                        <label for="edit-address">Street address *</label>
+                        <input class="input" id="edit-address" required maxlength="180">
+                    </div>
+                    <div class="field">
+                        <label for="edit-city">City *</label>
+                        <input class="input" id="edit-city" required maxlength="80">
+                    </div>
+                </div>
+                <div class="two">
+                    <div class="field">
+                        <label for="edit-price">Price per hour (₹) *</label>
+                        <input class="input" id="edit-price" type="number" min="0" step="0.5" required>
+                    </div>
+                    <div class="field">
+                        <label for="edit-kind">Parking type</label>
+                        <select id="edit-kind">
+                            <option>Covered parking</option>
+                            <option>Open-air parking</option>
+                            <option>Multi-level garage</option>
+                            <option>Private driveway</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Security features</label>
+                    <div class="security-options" id="edit-security">
+                        <label class="security-option"><input type="checkbox" value="CCTV"> CCTV monitoring</label>
+                        <label class="security-option"><input type="checkbox" value="Security guard"> Security guard</label>
+                        <label class="security-option"><input type="checkbox" value="Gated access"> Gated access</label>
+                        <label class="security-option"><input type="checkbox" value="Well lit"> Well lit</label>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="edit-description">Notes for drivers</label>
+                    <textarea id="edit-description" maxlength="400"></textarea>
+                </div>
+                <div class="field">
+                    <label for="edit-photo">Change location photo (optional)</label>
+                    <div class="upload">
+                        <div class="upload-preview" id="edit-photo-preview">⌖</div>
+                        <div class="upload-copy">
+                            <strong>Upload a new photo</strong>
+                            <small>Leave empty to keep the current photo</small>
+                            <input id="edit-photo" type="file" accept="image/*">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">Save changes</button>
+                    <button class="btn btn-secondary" type="button" data-close-modal="edit-modal">Cancel</button>
+                </div>
+                <p class="feedback" id="edit-feedback"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div class="modal-backdrop" id="confirm-modal">
+        <div class="modal" role="dialog" aria-modal="true" style="width:min(400px,100%)">
+            <div class="modal-head">
+                <h3 id="confirm-title">Confirm action</h3>
+                <button class="close-x" type="button" data-close-modal="confirm-modal">×</button>
+            </div>
+            <p id="confirm-text" style="font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 18px"></p>
+            <div class="form-actions">
+                <button class="btn btn-danger" type="button" id="confirm-yes" style="flex:1">Confirm</button>
+                <button class="btn btn-secondary" type="button" data-close-modal="confirm-modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script type="module">
+        import { api, escapeHtml, money, moneyShort, initTheme, showToast, getUser, clearAuth, statusLabel } from './shared/app.js';
+
+        initTheme(document.querySelector('#theme'));
+        document.querySelector('#today').textContent = new Intl.DateTimeFormat(undefined, {
+            weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+        }).format(new Date());
+
+        const authBtn = document.querySelector('#auth-btn');
+        function showAdminGate(message) {
+            const layout = document.querySelector('.layout');
+            layout.style.display = 'none';
+            const gate = document.createElement('div');
+            gate.className = 'auth-gate';
+            gate.innerHTML = `
+                <div class="auth-gate-card">
+                    <span class="mark" style="width:38px;height:38px;font-size:18px;margin:auto">✳</span>
+                    <h2>Admin sign-in required</h2>
+                    <p>${escapeHtml(message || 'This dashboard is protected. Sign in with an administrator account to manage locations, slots, notices, and bookings.')}</p>
+                    <a class="btn btn-primary" href="login.html?role=admin" style="width:100%;text-decoration:none">Go to Admin sign in →</a>
+                    <a class="btn btn-secondary" href="index.html" style="width:100%;margin-top:8px;text-decoration:none">← Back to website</a>
+                </div>`;
+            document.body.appendChild(gate);
+        }
+
+        async function verifyAdminSession() {
+            const cached = getUser();
+            if (!cached || cached.role !== 'admin') {
+                showAdminGate('Please sign in with your Admin account (demo: admin@example.com / admin123).');
+                return false;
+            }
+            try {
+                const { user } = await api('auth/me');
+                if (!user || user.role !== 'admin') {
+                    clearAuth();
+                    showAdminGate('Admin role required. Please sign in as Admin.');
+                    return false;
+                }
+                document.querySelector('#admin-name').textContent = user.name;
+                document.querySelector('#admin-email').textContent = user.email;
+                document.querySelector('#admin-avatar').textContent = user.name.slice(0, 1).toUpperCase();
+                authBtn.textContent = 'Sign out';
+                authBtn.addEventListener('click', async () => {
+                    try { await api('auth/logout', { method: 'POST' }); } catch {}
+                    clearAuth();
+                    window.location.href = 'login.html?role=admin';
+                });
+                return true;
+            } catch {
+                clearAuth();
+                showAdminGate('Your admin session has expired. Please sign in again.');
+                return false;
+            }
+        }
+
+        // Sidebar active state
+        document.querySelectorAll('#side-nav .nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                document.querySelectorAll('#side-nav .nav-link').forEach(x => x.classList.remove('active'));
+                link.classList.add('active');
+                document.querySelector('#crumb-label').textContent = link.textContent.trim().replace(/^[^\w]+/, '');
+            });
+        });
+
+        // Modal helpers
+        let confirmAction = null;
+        function openModal(id) { document.getElementById(id).classList.add('show'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+            btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(bg => {
+            bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('show'); });
+        });
+        function askConfirm(title, text, label, onYes) {
+            document.querySelector('#confirm-title').textContent = title;
+            document.querySelector('#confirm-text').textContent = text;
+            document.querySelector('#confirm-yes').textContent = label;
+            confirmAction = onYes;
+            openModal('confirm-modal');
+        }
+        document.querySelector('#confirm-yes').addEventListener('click', async () => {
+            closeModal('confirm-modal');
+            if (confirmAction) {
+                const fn = confirmAction;
+                confirmAction = null;
+                await fn();
+            }
+        });
+
+        // Image compression helper
+        let photoData = '';
+        const photoInput = document.querySelector('#photo');
+        const preview = document.querySelector('#preview');
+        const feedback = document.querySelector('#feedback');
+        function compress(file) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    const scale = Math.min(1, 720 / Math.max(img.width, img.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    URL.revokeObjectURL(url);
+                    resolve(canvas.toDataURL('image/jpeg', 0.72));
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read image')); };
+                img.src = url;
+            });
+        }
+        photoInput.addEventListener('change', async () => {
+            const file = photoInput.files[0];
+            if (!file) { photoData = ''; preview.textContent = '⌖'; return; }
+            if (!file.type.startsWith('image/')) {
+                feedback.textContent = 'Please select a valid image file.';
+                feedback.className = 'feedback err';
+                photoInput.value = '';
+                return;
+            }
+            try {
+                photoData = await compress(file);
+                preview.innerHTML = `<img src="${photoData}" alt="Selected photo">`;
+                feedback.textContent = 'Photo ready to upload.';
+                feedback.className = 'feedback';
+            } catch {
+                feedback.textContent = 'Could not read that image.';
+                feedback.className = 'feedback err';
+            }
+        });
+
+        // Edit modal photo upload
+        let editPhotoData = '';
+        const editPhotoInput = document.querySelector('#edit-photo');
+        const editPhotoPreview = document.querySelector('#edit-photo-preview');
+        editPhotoInput.addEventListener('change', async () => {
+            const file = editPhotoInput.files[0];
+            if (!file) { editPhotoData = ''; return; }
+            if (!file.type.startsWith('image/')) {
+                document.querySelector('#edit-feedback').textContent = 'Please select a valid image file.';
+                document.querySelector('#edit-feedback').className = 'feedback err';
+                editPhotoInput.value = '';
+                return;
+            }
+            try {
+                editPhotoData = await compress(file);
+                editPhotoPreview.innerHTML = `<img src="${editPhotoData}" alt="New photo">`;
+            } catch {
+                document.querySelector('#edit-feedback').textContent = 'Could not read that image.';
+                document.querySelector('#edit-feedback').className = 'feedback err';
+            }
+        });
+
+        // UPI settings (admin)
+        let upiData = { upi_id: '', qr_image: '' };
+        let upiNewQr = null; // null = unchanged, '' = remove, string = new image
+        function currentQr() {
+            if (upiNewQr === '') return '';
+            if (upiNewQr) return upiNewQr;
+            return upiData.qr_image || '';
+        }
+        function renderUpiPreview() {
+            const qr = currentQr();
+            document.querySelector('#upi-preview-id').textContent = upiData.upi_id || '—';
+            document.querySelector('#upi-preview-qr').textContent = qr ? 'Uploaded' : 'Not uploaded';
+            document.querySelector('#upi-preview-qr-img').innerHTML = qr
+                ? `<img src="${escapeHtml(qr)}" alt="UPI QR preview" style="width:150px;height:150px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:9px;padding:5px">`
+                : '';
+            document.querySelector('#upi-qr-preview').innerHTML = qr
+                ? `<img src="${escapeHtml(qr)}" alt="UPI QR" style="object-fit:contain;background:#fff">`
+                : '⌗';
+        }
+        function compressQr(file) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    const scale = Math.min(1, 600 / Math.max(img.width, img.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(img.width * scale));
+                    canvas.height = Math.max(1, Math.round(img.height * scale));
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    URL.revokeObjectURL(url);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read image')); };
+                img.src = url;
+            });
+        }
+        async function loadUpi() {
+            try {
+                const data = await api('admin/upi');
+                upiData = { upi_id: data.upi_id || '', qr_image: data.qr_image || '' };
+                upiNewQr = null;
+                document.querySelector('#upi-id').value = upiData.upi_id;
+                document.querySelector('#upi-qr').value = '';
+                document.querySelector('#upi-qr-remove').checked = false;
+                document.querySelector('#upi-saved-badge').textContent = data.configured ? 'Configured' : 'Not configured';
+                renderUpiPreview();
+            } catch (err) {
+                document.querySelector('#upi-feedback').textContent = err.message;
+                document.querySelector('#upi-feedback').className = 'feedback err';
+            }
+        }
+        document.querySelector('#upi-id').addEventListener('input', e => {
+            upiData.upi_id = e.target.value.trim();
+            renderUpiPreview();
+        });
+        document.querySelector('#upi-qr').addEventListener('change', async e => {
+            const file = e.target.files[0];
+            const fb = document.querySelector('#upi-feedback');
+            if (!file) { upiNewQr = null; renderUpiPreview(); return; }
+            if (!file.type.startsWith('image/')) {
+                fb.textContent = 'Please select a valid image file.';
+                fb.className = 'feedback err';
+                e.target.value = '';
+                return;
+            }
+            try {
+                upiNewQr = await compressQr(file);
+                document.querySelector('#upi-qr-remove').checked = false;
+                fb.textContent = 'QR image ready. Click Save UPI details.';
+                fb.className = 'feedback';
+                renderUpiPreview();
+            } catch {
+                fb.textContent = 'Could not read that image.';
+                fb.className = 'feedback err';
+            }
+        });
+        document.querySelector('#upi-qr-remove').addEventListener('change', e => {
+            upiNewQr = e.target.checked ? '' : null;
+            if (e.target.checked) document.querySelector('#upi-qr').value = '';
+            renderUpiPreview();
+        });
+        document.querySelector('#upi-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const fb = document.querySelector('#upi-feedback');
+            const upiId = document.querySelector('#upi-id').value.trim();
+            const payload = { upiId };
+            if (upiNewQr !== null) payload.qrImage = upiNewQr;
+            fb.textContent = 'Saving to MySQL...';
+            fb.className = 'feedback';
+            try {
+                await api('admin/upi', { method: 'PUT', body: JSON.stringify(payload) });
+                await loadUpi();
+                fb.textContent = 'UPI details saved in MySQL.';
+                fb.className = 'feedback';
+                showToast('UPI details saved');
+            } catch (err) {
+                fb.textContent = err.message;
+                fb.className = 'feedback err';
+            }
+        });
+
+        let locations = [];
+        let bookingFilterStatus = '';
+        let selectedSlotLocationId = '';
+
+        async function loadStats() {
+            const s = await api('stats');
+            document.querySelector('#stat-locations').textContent = s.locations;
+            document.querySelector('#stat-slots').textContent = s.activeSlots;
+            document.querySelector('#stat-slots-sub').textContent = `${s.totalSlots} total (${s.totalSlots - s.activeSlots} disabled)`;
+            document.querySelector('#stat-bookings').textContent = s.activeBookings;
+            document.querySelector('#stat-bookings-sub').textContent = `${s.confirmedBookings} confirmed · ${s.pendingBookings} pending`;
+            document.querySelector('#stat-revenue').textContent = moneyShort(s.demoRevenue);
+        }
+
+        async function loadLocations() {
+            locations = await api('locations');
+            const list = document.querySelector('#location-list');
+            document.querySelector('#list-count').textContent = `${locations.length} ${locations.length === 1 ? 'location' : 'locations'}`;
+
+            // Populate slot & notice location dropdowns
+            const sel = document.querySelector('#slot-location-select');
+            const noticeLocSel = document.querySelector('#notice-location');
+            const prevNoticeLoc = noticeLocSel.value;
+            noticeLocSel.innerHTML = '<option value="">All locations</option>' +
+                locations.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)}</option>`).join('');
+            if (locations.some(l => l.id === prevNoticeLoc)) noticeLocSel.value = prevNoticeLoc;
+            const prevVal = selectedSlotLocationId || sel.value;
+            sel.innerHTML = locations.length
+                ? locations.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.name)} (${l.slots}/${l.totalSlots} active)</option>`).join('')
+                : '<option value="">No locations</option>';
+            if (locations.some(l => l.id === prevVal)) {
+                sel.value = prevVal;
+                selectedSlotLocationId = prevVal;
+            } else if (locations.length) {
+                sel.value = locations[0].id;
+                selectedSlotLocationId = locations[0].id;
+            } else {
+                selectedSlotLocationId = '';
+            }
+
+            if (!locations.length) {
+                list.innerHTML = '<div class="empty"><b>No parking locations yet</b>Use the form on the left to add your first parking lot.</div>';
+                await loadSlotsForSelected();
+                return;
+            }
+
+            list.innerHTML = locations.map(x => `
+                <article class="location-card">
+                    <div class="loc-image">${x.photo ? `<img src="${escapeHtml(x.photo)}" alt="${escapeHtml(x.name)}">` : '⌖'}</div>
+                    <div class="loc-info">
+                        <strong>${escapeHtml(x.name)}</strong>
+                        <div class="address">${escapeHtml(x.address)}, ${escapeHtml(x.city)}</div>
+                        <div class="loc-meta">
+                            <span><b>${x.slots}</b> active / ${x.totalSlots} total slots</span>
+                            <span>${escapeHtml(x.kind)}</span>
+                            <span><b>${x.activeBookings}</b> active bookings</span>
+                        </div>
+                        <div class="security-badges">${(x.security || []).map(f => `<span class="security-badge">✓ ${escapeHtml(f)}</span>`).join('')}</div>
+                        <div class="loc-actions">
+                            <button class="btn btn-secondary btn-sm" type="button" data-edit="${escapeHtml(x.id)}">Edit / Price</button>
+                            <button class="btn btn-secondary btn-sm" type="button" data-slots="${escapeHtml(x.id)}">Manage slots</button>
+                            <button class="btn btn-danger btn-sm" type="button" data-remove="${escapeHtml(x.id)}">Remove</button>
+                        </div>
+                    </div>
+                    <div class="loc-price">${money(x.price)}<small>per hour</small></div>
+                </article>`).join('');
+
+            list.querySelectorAll('[data-edit]').forEach(btn => {
+                btn.addEventListener('click', () => openEditModal(locations.find(l => l.id === btn.dataset.edit)));
+            });
+            list.querySelectorAll('[data-slots]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    selectedSlotLocationId = btn.dataset.slots;
+                    sel.value = selectedSlotLocationId;
+                    await loadSlotsForSelected();
+                    document.querySelector('#slots-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+            list.querySelectorAll('[data-remove]').forEach(btn => {
+                const loc = locations.find(l => l.id === btn.dataset.remove);
+                btn.addEventListener('click', () => {
+                    askConfirm(
+                        'Remove parking location?',
+                        `This will hide "${loc.name}" from customer search. Existing booking history stays saved safely in MySQL.`,
+                        'Remove location',
+                        async () => {
+                            try {
+                                await api(`locations/${loc.id}`, { method: 'DELETE' });
+                                showToast('Location removed');
+                                await refreshAll();
+                            } catch (e) {
+                                showToast('Error: ' + e.message);
+                            }
+                        }
+                    );
+                });
+            });
+
+            await loadSlotsForSelected();
+        }
+
+        function openEditModal(loc) {
+            if (!loc) return;
+            editPhotoData = '';
+            editPhotoInput.value = '';
+            editPhotoPreview.innerHTML = loc.photo ? `<img src="${escapeHtml(loc.photo)}" alt="Current photo">` : '⌖';
+            document.querySelector('#edit-id').value = loc.id;
+            document.querySelector('#edit-name').value = loc.name;
+            document.querySelector('#edit-address').value = loc.address;
+            document.querySelector('#edit-city').value = loc.city;
+            document.querySelector('#edit-price').value = loc.price;
+            document.querySelector('#edit-kind').value = loc.kind;
+            document.querySelector('#edit-description').value = loc.description || '';
+            document.querySelector('#edit-feedback').textContent = '';
+            document.querySelectorAll('#edit-security input[type=checkbox]').forEach(cb => {
+                cb.checked = (loc.security || []).includes(cb.value);
+            });
+            openModal('edit-modal');
+        }
+
+        document.querySelector('#edit-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const id = document.querySelector('#edit-id').value;
+            const fb = document.querySelector('#edit-feedback');
+            const payload = {
+                name: document.querySelector('#edit-name').value.trim(),
+                address: document.querySelector('#edit-address').value.trim(),
+                city: document.querySelector('#edit-city').value.trim(),
+                price: Number(document.querySelector('#edit-price').value),
+                kind: document.querySelector('#edit-kind').value,
+                description: document.querySelector('#edit-description').value.trim(),
+                security: [...document.querySelectorAll('#edit-security input:checked')].map(c => c.value),
+                ...(editPhotoData ? { photo: editPhotoData } : {})
+            };
+            try {
+                await api(`locations/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+                closeModal('edit-modal');
+                showToast('Location & price updated in MySQL');
+                await refreshAll();
+            } catch (err) {
+                fb.textContent = err.message;
+                fb.className = 'feedback err';
+            }
+        });
+
+        // Add location submit
+        const form = document.querySelector('#location-form');
+        form.addEventListener('reset', () => {
+            photoData = '';
+            preview.textContent = '⌖';
+            feedback.textContent = '';
+            feedback.className = 'feedback';
+        });
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const fd = new FormData(form);
+            const payload = {
+                name: String(fd.get('name')).trim(),
+                address: String(fd.get('address')).trim(),
+                city: String(fd.get('city')).trim() || 'Tirupur',
+                slots: Number(fd.get('slots')),
+                price: Number(fd.get('price')),
+                kind: String(fd.get('kind')),
+                security: fd.getAll('security'),
+                description: String(fd.get('description') || '').trim(),
+                photo: photoData
+            };
+            feedback.textContent = 'Saving to MySQL...';
+            feedback.className = 'feedback';
+            try {
+                const res = await api('locations', { method: 'POST', body: JSON.stringify(payload) });
+                form.reset();
+                selectedSlotLocationId = res.id;
+                feedback.textContent = 'Location added and slots created in MySQL!';
+                showToast('Parking location added');
+                await refreshAll();
+            } catch (err) {
+                feedback.textContent = err.message;
+                feedback.className = 'feedback err';
+            }
+        });
+
+        // Slots management
+        const slotSel = document.querySelector('#slot-location-select');
+        slotSel.addEventListener('change', async () => {
+            selectedSlotLocationId = slotSel.value;
+            await loadSlotsForSelected();
+        });
+
+        async function loadSlotsForSelected() {
+            const grid = document.querySelector('#admin-slot-grid');
+            const badge = document.querySelector('#slot-summary-badge');
+            if (!selectedSlotLocationId) {
+                badge.textContent = 'No location';
+                grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Add a parking location first to manage slots.</div>';
+                return;
+            }
+            try {
+                const data = await api(`locations/${selectedSlotLocationId}/slots`);
+                const activeCount = data.slots.filter(s => s.is_active).length;
+                badge.textContent = `${activeCount} / ${data.slots.length} active`;
+                if (!data.slots.length) {
+                    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">No slots yet. Click "+ Add 1 slot" above.</div>';
+                    return;
+                }
+                grid.innerHTML = data.slots.map(s => {
+                    const cls = !s.is_active ? 'inactive' : (s.active_bookings > 0 ? 'busy' : '');
+                    const label = !s.is_active ? 'Disabled' : (s.active_bookings > 0 ? `${s.active_bookings} booked` : 'Active');
+                    return `
+                        <button type="button" class="slot-tile ${cls}" data-slot-id="${s.id}" data-active="${s.is_active ? '1' : '0'}" title="Click to toggle Active / Disabled">
+                            <strong>${escapeHtml(s.slot_code)}</strong>
+                            <small>${label}</small>
+                        </button>`;
+                }).join('');
+
+                grid.querySelectorAll('.slot-tile').forEach(tile => {
+                    tile.addEventListener('click', async () => {
+                        const nextActive = tile.dataset.active !== '1';
+                        try {
+                            await api(`slots/${tile.dataset.slotId}`, {
+                                method: 'PATCH',
+                                body: JSON.stringify({ is_active: nextActive })
+                            });
+                            showToast(`Slot ${tile.querySelector('strong').textContent} set to ${nextActive ? 'Active' : 'Disabled'}`);
+                            await loadStats();
+                            await loadLocations();
+                        } catch (err) {
+                            showToast('Error: ' + err.message);
+                        }
+                    });
+                });
+            } catch (err) {
+                grid.innerHTML = `<div class="empty" style="grid-column:1/-1">Failed to load slots: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        async function addSlots(payload) {
+            if (!selectedSlotLocationId) return showToast('Choose a location first');
+            try {
+                const res = await api(`locations/${selectedSlotLocationId}/slots`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                showToast(`Added slot(s): ${res.added.join(', ')}`);
+                document.querySelector('#custom-slot-code').value = '';
+                await refreshAll();
+            } catch (err) {
+                showToast(err.message);
+            }
+        }
+        document.querySelector('#add-1-slot').addEventListener('click', () => addSlots({ count: 1 }));
+        document.querySelector('#add-5-slots').addEventListener('click', () => addSlots({ count: 5 }));
+        document.querySelector('#add-custom-slot').addEventListener('click', () => {
+            const code = document.querySelector('#custom-slot-code').value.trim().toUpperCase();
+            if (!code) return showToast('Enter a slot code like V01 or A05');
+            addSlots({ slotCode: code });
+        });
+
+        // Bookings management
+        async function loadBookings() {
+            const search = document.querySelector('#booking-search').value.trim();
+            const qs = new URLSearchParams();
+            if (bookingFilterStatus) qs.set('status', bookingFilterStatus);
+            if (search) qs.set('search', search);
+            const rows = await api('bookings' + (qs.toString() ? '?' + qs.toString() : ''));
+            document.querySelector('#booking-count').textContent = `${rows.length} ${rows.length === 1 ? 'booking' : 'bookings'}`;
+            const tbody = document.querySelector('#bookings-tbody');
+
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:26px">No matching bookings found in MySQL.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.map(b => {
+                const actions = [];
+                if (b.status === 'pending_payment') {
+                    if (b.payment_reference) {
+                        actions.push(`<button class="btn btn-ok btn-sm" type="button" data-bstatus="confirmed" data-bcode="${escapeHtml(b.id)}" data-bref="${escapeHtml(b.payment_reference)}">Confirm payment</button>`);
+                    } else {
+                        actions.push('<small>Waiting for UPI reference</small>');
+                    }
+                }
+                if (b.status === 'confirmed') {
+                    actions.push(`<button class="btn btn-secondary btn-sm" type="button" data-bstatus="completed" data-bcode="${escapeHtml(b.id)}">Complete</button>`);
+                }
+                if (b.status === 'pending_payment' || b.status === 'confirmed') {
+                    actions.push(`<button class="btn btn-danger btn-sm" type="button" data-bcancel="${escapeHtml(b.id)}">Cancel</button>`);
+                }
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(b.id)}</strong><small>${escapeHtml(b.payment_method || 'UPI (Demo)')}</small></td>
+                        <td><strong>${escapeHtml(b.customer_name)}</strong><small>Vehicle: ${escapeHtml(b.vehicle_number)}</small></td>
+                        <td><strong>${escapeHtml(b.place)}</strong><small>Slot ${escapeHtml(b.slot)}</small></td>
+                        <td>${escapeHtml(b.date)}<small>${escapeHtml(b.start_time)} – ${escapeHtml(b.end_time)} (${b.hours}h)</small></td>
+                        <td>
+                            <strong>${money(b.amount)}</strong>
+                            <small><span class="status-badge status-${escapeHtml(b.payment_status)}">${escapeHtml(b.payment_status)}</span> <span class="demo-pill">DEMO</span></small>
+                            <small>${b.payment_reference ? `UPI ref: <b>${escapeHtml(b.payment_reference)}</b>` : 'No UPI reference yet'}</small>
+                        </td>
+                        <td><span class="status-badge status-${escapeHtml(b.status)}">${escapeHtml(statusLabel(b.status))}</span></td>
+                        <td><div class="row-actions">${actions.length ? actions.join('') : '<small>—</small>'}</div></td>
+                    </tr>`;
+            }).join('');
+
+            tbody.querySelectorAll('[data-bstatus]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const code = btn.dataset.bcode;
+                    const status = btn.dataset.bstatus;
+                    if (status === 'confirmed' && !btn.dataset.bref) {
+                        showToast('Customer has not submitted a UPI reference yet. Confirmation is blocked.');
+                        return;
+                    }
+                    const run = async () => {
+                        try {
+                            await api(`bookings/${code}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+                            showToast(`Booking ${code} updated to ${statusLabel(status)}`);
+                            await refreshAll();
+                        } catch (err) {
+                            showToast('Error: ' + err.message);
+                        }
+                    };
+                    if (status === 'confirmed') {
+                        const ref = btn.dataset.bref || '';
+                        askConfirm(
+                            'Confirm demo payment?',
+                            `Check the UPI receipt for booking ${code}. Customer reference: "${ref}". Confirming marks the booking Confirmed and the payment Paid (DEMO only).`,
+                            'Confirm payment',
+                            run
+                        );
+                    } else {
+                        await run();
+                    }
+                });
+            });
+
+            tbody.querySelectorAll('[data-bcancel]').forEach(btn => {
+                const code = btn.dataset.bcancel;
+                btn.addEventListener('click', () => {
+                    askConfirm(
+                        'Cancel booking?',
+                        `Cancel booking ${code}? Any paid demo payment will be marked refunded and the slot will immediately become available.`,
+                        'Cancel booking',
+                        async () => {
+                            try {
+                                await api(`bookings/${code}/cancel`, { method: 'POST' });
+                                showToast(`Booking ${code} cancelled`);
+                                await refreshAll();
+                            } catch (err) {
+                                showToast('Error: ' + err.message);
+                            }
+                        }
+                    );
+                });
+            });
+        }
+
+        document.querySelectorAll('[data-status]').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('[data-status]').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                bookingFilterStatus = pill.dataset.status;
+                loadBookings().catch(e => showToast(e.message));
+            });
+        });
+
+        let searchTimer;
+        document.querySelector('#booking-search').addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => loadBookings().catch(e => showToast(e.message)), 220);
+        });
+
+        // Notices management
+        async function loadNotices() {
+            const listEl = document.querySelector('#notice-list');
+            const rows = await api('notices?all=1');
+            document.querySelector('#notice-count').textContent = `${rows.length} ${rows.length === 1 ? 'notice' : 'notices'}`;
+            if (!rows.length) {
+                listEl.innerHTML = '<div class="empty"><b>No notices yet</b>Post a notice above to inform customers on the booking page.</div>';
+                return;
+            }
+            listEl.innerHTML = rows.map(n => `
+                <article class="notice-item ${n.is_published ? '' : 'hidden'}">
+                    <div style="min-width:0">
+                        <h4>${escapeHtml(n.title)} <span class="status-badge ${n.is_published ? 'status-confirmed' : 'status-pending_payment'}">${n.is_published ? 'Published' : 'Hidden'}</span></h4>
+                        <p>${escapeHtml(n.message)}</p>
+                        <small>Target: ${escapeHtml(n.location_name)} · ${escapeHtml(String(n.created_at).slice(0, 16))}</small>
+                    </div>
+                    <div class="row-actions" style="flex-shrink:0">
+                        <button class="btn btn-secondary btn-sm" type="button" data-ntoggle="${n.id}" data-npub="${n.is_published ? '1' : '0'}">${n.is_published ? 'Hide' : 'Publish'}</button>
+                        <button class="btn btn-danger btn-sm" type="button" data-ndel="${n.id}">Delete</button>
+                    </div>
+                </article>`).join('');
+
+            listEl.querySelectorAll('[data-ntoggle]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const next = btn.dataset.npub !== '1';
+                    try {
+                        await api(`notices/${btn.dataset.ntoggle}`, { method: 'PATCH', body: JSON.stringify({ is_published: next }) });
+                        showToast(next ? 'Notice published' : 'Notice hidden');
+                        await loadNotices();
+                    } catch (err) {
+                        showToast('Error: ' + err.message);
+                    }
+                });
+            });
+
+            listEl.querySelectorAll('[data-ndel]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    askConfirm('Delete notice?', 'Remove this parking notice permanently from MySQL?', 'Delete notice', async () => {
+                        try {
+                            await api(`notices/${btn.dataset.ndel}`, { method: 'DELETE' });
+                            showToast('Notice deleted');
+                            await loadNotices();
+                        } catch (err) {
+                            showToast('Error: ' + err.message);
+                        }
+                    });
+                });
+            });
+        }
+
+        document.querySelector('#notice-form').addEventListener('submit', async e => {
+            e.preventDefault();
+            const title = document.querySelector('#notice-title').value.trim();
+            const message = document.querySelector('#notice-message').value.trim();
+            const locationId = document.querySelector('#notice-location').value || null;
+            try {
+                await api('notices', { method: 'POST', body: JSON.stringify({ title, message, locationId }) });
+                e.target.reset();
+                showToast('Notice posted to MySQL');
+                await loadNotices();
+            } catch (err) {
+                showToast('Error: ' + err.message);
+            }
+        });
+
+        async function refreshAll() {
+            await Promise.all([loadStats(), loadLocations(), loadBookings(), loadNotices(), loadUpi()]);
+        }
+
+        (async () => {
+            const ok = await verifyAdminSession();
+            if (!ok) return;
+            refreshAll().catch(err => {
+                document.querySelector('#location-list').innerHTML = `<div class="empty"><b>Backend connection error</b>${escapeHtml(err.message)}<br>Ensure MySQL and <code>parking-backend/server.js</code> are running.</div>`;
+                showToast('Could not connect to API: ' + err.message);
+            });
+        })();
+    </script>
+</body>
+
+</html>

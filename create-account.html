@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#D3D3FF">
+    <title>Customer create account · Car Parking</title>
+    <style>
+        :root {
+            --lav: #D3D3FF;
+            --pur: #CEB5FF;
+            --sky: #8EC1DE;
+            --blue: #80A8FF;
+            --bg: #f7f7ff;
+            --card: #fff;
+            --ink: #25243b;
+            --muted: #74758c;
+            --line: #e4e3f1;
+            --accent: #506fc9
+        }
+
+        :root[data-theme=dark] {
+            color-scheme: dark;
+            --bg: #171827;
+            --card: #232438;
+            --ink: #f1f0ff;
+            --muted: #b5b3cb;
+            --line: #414158;
+            --accent: #a0b9ff
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 22px;
+            background: var(--bg);
+            color: var(--ink);
+            font: 14px Inter, system-ui, sans-serif;
+            display: grid;
+            place-items: center
+        }
+
+        .shell {
+            width: min(920px, 100%);
+            min-height: 580px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px #302b5c12
+        }
+
+        .welcome {
+            padding: 38px;
+            background: linear-gradient(145deg, var(--lav), var(--pur) 58%, var(--sky));
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #292744
+        }
+
+        .brand {
+            font-weight: 800;
+            color: #292744;
+            text-decoration: none
+        }
+
+        .welcome h1 {
+            font: 44px/1.05 Georgia, serif;
+            margin: 18px 0
+        }
+
+        .welcome p {
+            line-height: 1.7;
+            color: #444361;
+            font-size: 13px
+        }
+
+        .panel {
+            padding: 30px clamp(22px, 5vw, 56px);
+            display: flex;
+            align-items: center
+        }
+
+        .form {
+            width: 100%;
+            max-width: 360px;
+            margin: auto
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px
+        }
+
+        .back {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        .theme {
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--muted);
+            border-radius: 20px;
+            padding: 8px 12px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        h2 {
+            font: 30px Georgia, serif;
+            margin: 0 0 7px
+        }
+
+        .intro {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 0 0 18px
+        }
+
+        .field {
+            margin: 0 0 12px
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 650;
+            margin: 0 0 6px
+        }
+
+        .input-wrap {
+            position: relative
+        }
+
+        input[type=text],
+        input[type=email],
+        input[type=password] {
+            width: 100%;
+            height: 42px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--ink);
+            padding: 0 12px;
+            font: inherit;
+            font-size: 13px;
+            outline: none
+        }
+
+        input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px #80a8ff2b
+        }
+
+        .input-wrap input {
+            padding-right: 58px
+        }
+
+        .show {
+            position: absolute;
+            right: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 0;
+            background: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600
+        }
+
+        .terms {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+            margin: 8px 0 15px
+        }
+
+        .terms input {
+            accent-color: #617fdf;
+            margin: 3px 0 0
+        }
+
+        .terms a,
+        .signin a {
+            color: var(--accent);
+            font-weight: 700;
+            text-decoration: none
+        }
+
+        .submit {
+            width: 100%;
+            height: 44px;
+            border: 0;
+            border-radius: 8px;
+            background: linear-gradient(100deg, var(--blue), var(--sky));
+            color: #202746;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer
+        }
+
+        .submit:disabled {
+            opacity: .6;
+            cursor: wait
+        }
+
+        .signin {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin: 16px 0 0
+        }
+
+        .notice {
+            text-align: center;
+            color: #b43c5b;
+            background: #ffeef2;
+            border: 1px solid #f7c7d2;
+            border-radius: 8px;
+            padding: 9px 11px;
+            font-size: 12px;
+            margin-top: 12px;
+            display: none
+        }
+
+        .notice.show {
+            display: block
+        }
+
+        .notice.ok {
+            color: #21663b;
+            background: #eaf9ef;
+            border-color: #bce5ca
+        }
+
+        :root[data-theme=dark] .notice {
+            background: #3d2230;
+            border-color: #6a364b;
+            color: #ffb8cb
+        }
+
+        .role {
+            display: flex;
+            gap: 8px;
+            margin: 4px 0 16px
+        }
+
+        .role button {
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 8px 14px;
+            background: var(--card);
+            color: var(--muted);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .role button.active {
+            background: var(--pur);
+            border-color: transparent;
+            color: #292744;
+            font-weight: 700
+        }
+
+        @media(max-width:680px) {
+            body {
+                padding: 0;
+                background: var(--card)
+            }
+
+            .shell {
+                display: block;
+                min-height: 100vh;
+                border: 0;
+                border-radius: 0;
+                box-shadow: none
+            }
+
+            .welcome {
+                display: none
+            }
+
+            .panel {
+                min-height: 100vh;
+                padding: 22px
+            }
+
+            .form {
+                max-width: 420px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="shell">
+        <aside class="welcome">
+            <a class="brand" href="index.html">✳ &nbsp; Car Parking</a>
+            <div>
+                <small>Park smart. Leave stress behind.</small>
+                <h1>Find your<br>next spot.</h1>
+                <p>Create a customer or admin account saved in MySQL. Customers book parking slots and track history. Admins manage locations, slots, UPI details and bookings.</p>
+            </div>
+            <small>Car Parking · Park with peace of mind</small>
+        </aside>
+        <section class="panel">
+            <div class="form">
+                <div class="top">
+                    <a class="back" href="login.html">← Back to login</a>
+                    <button class="theme" id="theme" type="button">☾ Dark</button>
+                </div>
+                <div class="role" role="tablist" aria-label="Account type">
+                    <button type="button" class="active" data-role="customer">Customer</button>
+                    <button type="button" data-role="admin">Admin</button>
+                </div>
+                <h2 id="title">Create customer account</h2>
+                <p class="intro" id="intro">Join Car Parking and make your next stop easier.</p>
+                <form id="signup">
+                    <div class="field">
+                        <label for="name">Full name</label>
+                        <input id="name" type="text" autocomplete="name" placeholder="Your name" required>
+                    </div>
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <div class="input-wrap">
+                            <input id="password" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required>
+                            <button class="show" type="button" data-show="password">Show</button>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="confirm">Confirm password</label>
+                        <div class="input-wrap">
+                            <input id="confirm" type="password" minlength="6" autocomplete="new-password" placeholder="Enter it again" required>
+                            <button class="show" type="button" data-show="confirm">Show</button>
+                        </div>
+                    </div>
+                    <label class="terms">
+                        <input type="checkbox" required>
+                        <span>I agree to the <a href="#" id="terms-link">Terms of Service</a> and <a href="#" id="privacy-link">Privacy Policy</a> (demo project terms).</span>
+                    </label>
+                    <button class="submit" id="submit" type="submit">Create account</button>
+                    <p class="notice" id="notice" role="status" aria-live="polite"></p>
+                </form>
+                <p class="signin">Already have an account? <a href="login.html">Sign in</a></p>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { api, initTheme, saveAuth } from './shared/app.js';
+
+        initTheme(document.querySelector('#theme'));
+
+        const notice = document.querySelector('#notice');
+        const submitBtn = document.querySelector('#submit');
+        const titleEl = document.querySelector('#title');
+        const introEl = document.querySelector('#intro');
+        const roleBtns = document.querySelectorAll('[data-role]');
+        let role = 'customer';
+
+        function setRole(next) {
+            role = next === 'admin' ? 'admin' : 'customer';
+            roleBtns.forEach(b => b.classList.toggle('active', b.dataset.role === role));
+            titleEl.textContent = role === 'admin' ? 'Create admin account' : 'Create customer account';
+            introEl.textContent = role === 'admin'
+                ? 'Create an admin account to manage locations, slots, UPI details and bookings.'
+                : 'Join Car Parking and make your next stop easier.';
+            submitBtn.textContent = role === 'admin' ? 'Create admin account' : 'Create customer account';
+        }
+
+        roleBtns.forEach(b => b.addEventListener('click', () => setRole(b.dataset.role)));
+        if (new URLSearchParams(window.location.search).get('role') === 'admin') setRole('admin');
+
+        function showNotice(msg, ok = false) {
+            notice.textContent = msg;
+            notice.className = 'notice show' + (ok ? ' ok' : '');
+        }
+
+        document.querySelectorAll('[data-show]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.show);
+                const reveal = input.type === 'password';
+                input.type = reveal ? 'text' : 'password';
+                btn.textContent = reveal ? 'Hide' : 'Show';
+            });
+        });
+
+        document.querySelector('#terms-link').addEventListener('click', e => {
+            e.preventDefault();
+            showNotice('Demo Terms: This is a local internship project with demo payments only.', true);
+        });
+        document.querySelector('#privacy-link').addEventListener('click', e => {
+            e.preventDefault();
+            showNotice('Demo Privacy: Your account data is stored only in your local MySQL database.', true);
+        });
+
+        document.querySelector('#signup').addEventListener('submit', async e => {
+            e.preventDefault();
+            const fullName = document.querySelector('#name').value.trim();
+            const email = document.querySelector('#email').value.trim();
+            const password = document.querySelector('#password').value;
+            const confirm = document.querySelector('#confirm').value;
+
+            if (password !== confirm) {
+                showNotice('Passwords do not match. Please try again.');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            notice.className = 'notice';
+            try {
+                const res = await api('auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify({ fullName, email, password, role })
+                });
+                saveAuth(res.token, res.user);
+                showNotice(`Account created in MySQL as ${res.user.role}! Redirecting...`, true);
+                setTimeout(() => {
+                    window.location.href = res.user.role === 'admin' ? 'admin.html' : 'customer.html';
+                }, 350);
+            } catch (err) {
+                showNotice(err.message);
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

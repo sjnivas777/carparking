@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#D3D3FF">
+    <title>Find &amp; book parking · Car Parking</title>
+    <style>
+        :root {
+            --lav: #D3D3FF;
+            --pur: #CEB5FF;
+            --sky: #8EC1DE;
+            --blue: #80A8FF;
+            --bg: #f7f7ff;
+            --card: #fff;
+            --ink: #25243b;
+            --muted: #74758c;
+            --line: #e4e3f1;
+            --accent: #536fc3;
+            --soft: #f2f1ff;
+            --ok-bg: #eaf9ef;
+            --ok-ink: #1f6b3a;
+            --warn-bg: #fff5e5;
+            --warn-ink: #915a00;
+            --bad-bg: #ffeef2;
+            --bad-ink: #a6324d;
+            --shadow: 0 14px 40px #302b5c0d
+        }
+
+        :root[data-theme=dark] {
+            color-scheme: dark;
+            --bg: #171827;
+            --card: #232438;
+            --ink: #f1f0ff;
+            --muted: #b5b3cb;
+            --line: #414158;
+            --accent: #a0b9ff;
+            --soft: #2c2c46;
+            --ok-bg: #1d3b29;
+            --ok-ink: #8ee3aa;
+            --warn-bg: #3e311a;
+            --warn-ink: #ffd180;
+            --bad-bg: #3d2230;
+            --bad-ink: #ffb3c4;
+            --shadow: 0 14px 40px #0004
+        }
+
+        * { box-sizing: border-box }
+        html { scroll-behavior: smooth }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif
+        }
+        a { color: inherit; text-decoration: none }
+
+        .wrap { width: min(1120px, calc(100% - 34px)); margin: auto }
+
+        .top {
+            height: 66px;
+            background: var(--card);
+            border-bottom: 1px solid var(--line);
+            position: sticky;
+            top: 0;
+            z-index: 20
+        }
+        .top-in {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px
+        }
+        .brand { font-size: 16px; font-weight: 800; letter-spacing: -.04em; display: flex; align-items: center; gap: 7px; white-space: nowrap }
+        .mark {
+            display: inline-grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--pur), var(--sky));
+            color: #25243b
+        }
+        .navright {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500
+        }
+        .navright a:hover { color: var(--accent) }
+        .theme {
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--muted);
+            padding: 7px 11px;
+            border-radius: 20px;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap
+        }
+        .theme:hover { border-color: var(--blue); color: var(--ink) }
+
+        .hero { padding: 26px 0 18px }
+        .hero-line { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap }
+        .eyebrow {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .15em;
+            color: var(--accent);
+            font-weight: 800
+        }
+        h1 { font-size: 29px; letter-spacing: -.05em; margin: 6px 0 4px }
+        .hero p { font-size: 12px; color: var(--muted); margin: 0 }
+
+        .search {
+            display: grid;
+            grid-template-columns: 1.6fr 150px 120px 110px 140px;
+            gap: 9px;
+            margin-top: 18px;
+            background: var(--card);
+            padding: 11px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            box-shadow: var(--shadow)
+        }
+        .search input,
+        .search select,
+        .search button {
+            height: 40px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 0 11px;
+            background: var(--card);
+            color: var(--ink);
+            font: inherit;
+            font-size: 12px;
+            outline: none
+        }
+        .search input:focus, .search select:focus { border-color: var(--blue) }
+        .search button {
+            border: 0;
+            background: linear-gradient(100deg, var(--blue), var(--sky));
+            color: #202746;
+            font-weight: 800;
+            cursor: pointer
+        }
+        .search button:hover { filter: saturate(1.12) }
+
+        .notices-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px;
+            margin-bottom: 18px
+        }
+        .notice-card {
+            background: var(--soft);
+            border: 1px solid var(--line);
+            border-left: 3px solid var(--accent);
+            border-radius: 10px;
+            padding: 11px 13px
+        }
+        .notice-card strong { display: block; font-size: 12px; color: var(--ink) }
+        .notice-card p { margin: 4px 0 3px; font-size: 11px; color: var(--muted); line-height: 1.5 }
+        .notice-card small { font-size: 10px; color: var(--accent); font-weight: 650 }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 10px;
+            margin: 22px 0 12px;
+            flex-wrap: wrap
+        }
+        .section-head h2 { font-size: 18px; letter-spacing: -.035em; margin: 0 }
+        .section-head span { font-size: 11px; color: var(--muted) }
+
+        .places {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px
+        }
+        .place {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 10px;
+            cursor: pointer;
+            transition: transform .18s, border-color .18s, box-shadow .18s;
+            display: flex;
+            flex-direction: column
+        }
+        .place:hover, .place.selected {
+            transform: translateY(-2px);
+            border-color: #8da2ea;
+            box-shadow: var(--shadow)
+        }
+        .place.selected { outline: 2px solid #80a8ff55 }
+
+        .picture {
+            height: 122px;
+            border-radius: 9px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--lav), var(--sky))
+        }
+        .place:nth-child(3n+2) .picture { background: linear-gradient(135deg, var(--pur), var(--blue)) }
+        .picture img { width: 100%; height: 100%; object-fit: cover }
+        .picon { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; color: #44456e }
+        .tag {
+            position: absolute;
+            left: 8px;
+            top: 8px;
+            border-radius: 999px;
+            background: #ffffffeb;
+            color: #293855;
+            padding: 4px 9px;
+            font-size: 10px;
+            font-weight: 750
+        }
+        .tag.full { background: #ffe5eb; color: #9c2b46 }
+
+        .place-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            align-items: start;
+            padding: 11px 3px 3px;
+            flex: 1
+        }
+        .place-info strong { font-size: 13px; display: block }
+        .place-info small { font-size: 10px; color: var(--muted); display: block; margin-top: 3px; line-height: 1.4 }
+        .security-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px }
+        .security-badge {
+            border-radius: 999px;
+            padding: 3px 7px;
+            background: var(--soft);
+            color: var(--accent);
+            font-size: 9px;
+            font-weight: 650
+        }
+        .price { font-size: 14px; font-weight: 800; color: var(--accent); white-space: nowrap; text-align: right }
+        .price small { display: block; font-size: 10px; font-weight: 500; color: var(--muted) }
+
+        .reserve {
+            margin-top: 24px;
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            gap: 14px;
+            align-items: start
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--shadow)
+        }
+        .panel h2 { font-size: 16px; margin: 0 0 4px }
+        .panel-intro { font-size: 11px; color: var(--muted); margin: 0 0 14px; line-height: 1.5 }
+
+        .steps { display: flex; gap: 7px; margin: 0 0 15px }
+        .step {
+            flex: 1;
+            text-align: center;
+            border-bottom: 2px solid var(--line);
+            padding: 0 0 7px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 600
+        }
+        .step.active { border-color: #6889e6; color: var(--accent); font-weight: 800 }
+
+        .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 11px }
+        .field { margin-bottom: 6px }
+        .field label { display: block; font-size: 11px; font-weight: 700; margin: 0 0 5px }
+        .field input, .field select {
+            height: 39px;
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--ink);
+            font: inherit;
+            font-size: 12px;
+            padding: 0 10px;
+            outline: none
+        }
+        .field input:focus, .field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #80a8ff24 }
+        .field.full { grid-column: 1/-1 }
+
+        .slot-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px
+        }
+        .slot-legend { display: flex; gap: 10px; font-size: 10px; color: var(--muted) }
+        .slot-legend span { display: inline-flex; align-items: center; gap: 4px }
+        .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block }
+        .dot.free { background: var(--card); border: 1px solid var(--accent) }
+        .dot.sel { background: var(--pur); border: 1px solid #8a6dc9 }
+        .dot.busy { background: var(--bad-bg); border: 1px solid var(--bad-ink) }
+
+        .slot-grid { display: flex; gap: 7px; flex-wrap: wrap }
+        .slot {
+            min-width: 56px;
+            height: 36px;
+            padding: 0 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--ink);
+            font: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .12s, border-color .12s
+        }
+        .slot:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px) }
+        .slot.active {
+            background: var(--pur);
+            border-color: #937ad1;
+            color: #261e40;
+            font-weight: 800
+        }
+        .slot.unavailable {
+            background: var(--bad-bg);
+            border-color: transparent;
+            color: var(--bad-ink);
+            opacity: .72;
+            text-decoration: line-through;
+            cursor: not-allowed
+        }
+
+        .total {
+            padding: 14px;
+            background: var(--soft);
+            border-radius: 10px;
+            margin-top: 10px
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--muted);
+            margin: 5px 0
+        }
+        .total-row strong { color: var(--ink) }
+        .total-final {
+            border-top: 1px solid var(--line);
+            padding-top: 9px;
+            margin-top: 9px;
+            font-size: 13px;
+            color: var(--ink);
+            font-weight: 800
+        }
+
+        .continue, .pay {
+            width: 100%;
+            height: 42px;
+            margin-top: 12px;
+            border: 0;
+            border-radius: 8px;
+            background: linear-gradient(100deg, var(--blue), var(--sky));
+            color: #202746;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer
+        }
+        .continue:disabled, .pay:disabled { opacity: .45; cursor: not-allowed }
+
+        .btn-back {
+            background: var(--soft);
+            color: var(--ink);
+            border: 1px solid var(--line)
+        }
+
+        .demo-pay-banner {
+            padding: 10px 12px;
+            border-radius: 9px;
+            background: var(--warn-bg);
+            border: 1px solid var(--warn-ink);
+            color: var(--warn-ink);
+            font-size: 11px;
+            font-weight: 600;
+            margin: 10px 0 12px;
+            line-height: 1.5
+        }
+
+        /* UPI demo payment box */
+        .upi-box {
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            padding: 13px;
+            background: var(--soft);
+            margin: 12px 0;
+            display: grid;
+            gap: 10px
+        }
+        .upi-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted) }
+        .upi-row strong { color: var(--ink); font-size: 13px; word-break: break-all }
+        .upi-amount { font-size: 20px; font-weight: 800; color: var(--accent) }
+        .upi-qr-wrap { display: grid; place-items: center; gap: 6px }
+        .upi-qr-wrap img { width: 172px; height: 172px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px }
+        .upi-qr-missing {
+            width: 172px; height: 172px; display: grid; place-items: center; text-align: center;
+            background: var(--card); border: 1px dashed var(--line); border-radius: 10px;
+            font-size: 10px; color: var(--muted); padding: 8px; line-height: 1.5
+        }
+        .upi-qr-wrap small { font-size: 10px; color: var(--muted) }
+        .upi-actions { display: grid; gap: 8px }
+        .open-upi {
+            display: grid; place-items: center; width: 100%; height: 40px; border-radius: 8px;
+            background: linear-gradient(100deg, #7fdcae, #6cc7e8); color: #143a2e; font-size: 12px; font-weight: 800;
+            text-align: center; border: 0; cursor: pointer
+        }
+        .open-upi:hover { filter: saturate(1.12) }
+        .open-upi.disabled { opacity: .45; pointer-events: none }
+        .upi-ref-row { display: flex; gap: 8px; flex-wrap: wrap }
+        .upi-ref-row input {
+            flex: 1 1 190px; min-width: 0; height: 39px; border: 1px solid var(--line); border-radius: 8px;
+            background: var(--card); color: var(--ink); font: inherit; font-size: 12px; padding: 0 10px; outline: none
+        }
+        .upi-ref-row input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #80a8ff24 }
+        .upi-ref-row button {
+            flex: 0 0 auto; height: 39px; padding: 0 14px; border: 0; border-radius: 8px;
+            background: linear-gradient(100deg, var(--blue), var(--sky)); color: #202746; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer
+        }
+        .upi-status-line { font-size: 11px; color: var(--warn-ink); background: var(--warn-bg); border-radius: 8px; padding: 8px 10px; line-height: 1.5; font-weight: 600 }
+        .pay-pending-note { font-size: 10px; color: var(--muted); line-height: 1.5 }
+        .pay-later { width: 100%; height: 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer }
+        .pay-later:hover { color: var(--ink); border-color: var(--blue) }
+        .demo-pill {
+            display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 9px; font-weight: 800;
+            background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-ink); letter-spacing: .03em
+        }
+
+        .hide { display: none !important }
+        .payment { display: none }
+        .payment.show { display: block }
+
+        .method {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 12px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            margin: 7px 0;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer
+        }
+        .method input { accent-color: #617fdf }
+        .method span { margin-left: auto; color: var(--muted); font-size: 10px; font-weight: 600 }
+
+        .summary {
+            border-radius: 10px;
+            padding: 13px;
+            background: var(--soft);
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.7
+        }
+        .summary b { color: var(--ink) }
+
+        .success { display: none; text-align: center; padding: 12px 6px }
+        .success.show { display: block }
+        .check {
+            margin: 0 auto 10px;
+            width: 50px;
+            height: 50px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--ok-bg);
+            color: var(--ok-ink);
+            font-size: 24px;
+            font-weight: 800
+        }
+        .success h2 { font-size: 19px; margin: 4px 0 8px }
+        .success p { font-size: 12px; line-height: 1.6; color: var(--muted) }
+
+        /* Booking history */
+        .history-section { margin-top: 28px }
+        .filter-pills { display: flex; gap: 7px; flex-wrap: wrap }
+        .pill {
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--muted);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer
+        }
+        .pill.active { background: var(--pur); border-color: transparent; color: #292744; font-weight: 750 }
+
+        .history-list { display: grid; gap: 10px; margin-top: 12px }
+        .booking-card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: center
+        }
+        .booking-card h3 { margin: 0 0 4px; font-size: 14px }
+        .booking-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted) }
+        .booking-meta b { color: var(--ink) }
+        .booking-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px }
+        .booking-amt { font-size: 15px; font-weight: 800; color: var(--accent) }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 750
+        }
+        .status-confirmed, .status-paid { background: var(--ok-bg); color: var(--ok-ink) }
+        .status-pending_payment, .status-pending { background: var(--warn-bg); color: var(--warn-ink) }
+        .status-cancelled, .status-refunded { background: var(--bad-bg); color: var(--bad-ink) }
+        .status-completed { background: var(--soft); color: var(--accent) }
+
+        .demo-tag {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: var(--soft);
+            color: var(--accent);
+            border: 1px solid var(--line)
+        }
+
+        .action-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end }
+        .btn-sm {
+            height: 30px;
+            padding: 0 11px;
+            border: 0;
+            border-radius: 7px;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer
+        }
+        .btn-cancel { background: var(--bad-bg); color: var(--bad-ink) }
+        .btn-pay-now { background: linear-gradient(100deg, var(--blue), var(--sky)); color: #202746 }
+
+        .empty-admin {
+            grid-column: 1/-1;
+            padding: 22px;
+            background: var(--card);
+            border: 1px dashed var(--line);
+            border-radius: 12px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px;
+            padding: 28px 0
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: #14142799;
+            display: none;
+            place-items: center;
+            padding: 18px
+        }
+        .modal-backdrop.show { display: grid }
+        .modal {
+            width: min(400px, 100%);
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            padding: 22px;
+            box-shadow: 0 24px 70px #0004
+        }
+        .modal h3 { margin: 0 0 8px; font-size: 16px }
+        .modal p { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 0 0 16px }
+        .modal-actions { display: flex; gap: 8px }
+        .modal-actions button { flex: 1; height: 38px; border-radius: 8px; border: 0; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer }
+
+        .toast {
+            position: fixed;
+            z-index: 50;
+            bottom: 18px;
+            left: 50%;
+            transform: translate(-50%, 12px);
+            opacity: 0;
+            transition: .2s;
+            background: #343256;
+            color: #fff;
+            border-radius: 9px;
+            padding: 10px 15px;
+            font-size: 12px;
+            pointer-events: none;
+            box-shadow: var(--shadow)
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0) }
+
+        @media(max-width:880px) {
+            .search { grid-template-columns: 1fr 1fr }
+            .search input:first-child { grid-column: 1/-1 }
+            .search button { grid-column: 1/-1 }
+            .places { grid-template-columns: 1fr 1fr }
+            .reserve { grid-template-columns: 1fr }
+        }
+        @media(max-width:560px) {
+            .wrap { width: calc(100% - 24px) }
+            .places { grid-template-columns: 1fr }
+            .fields { grid-template-columns: 1fr }
+            .field.full { grid-column: auto }
+            .navright a.hide-sm, .welcome-name { display: none }
+            .booking-card { grid-template-columns: 1fr }
+            .booking-right { text-align: left; align-items: flex-start }
+            .action-row { justify-content: flex-start }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="top">
+        <div class="wrap top-in">
+            <a class="brand" href="index.html"><span class="mark">✳</span>Car Parking</a>
+            <div class="navright">
+                <a class="hide-sm" href="#places-section">Find parking</a>
+                <a class="hide-sm" href="#booking-area">Book slot</a>
+                <a href="#my-bookings">My bookings</a>
+                <span class="welcome-name" id="welcome-name">Demo driver</span>
+                <button class="theme" id="theme" type="button">☾ Dark</button>
+                <a href="login.html" id="auth-link">Sign in</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="hero">
+            <div class="hero-line">
+                <div>
+                    <div class="eyebrow">Customer dashboard · MySQL live</div>
+                    <h1>Find a spot and park easy.</h1>
+                    <p>Search locations, check live slot availability for your date &amp; time, and complete demo booking.</p>
+                </div>
+            </div>
+            <form class="search" id="search">
+                <input id="search-location" placeholder="Search by location, address, city or type...">
+                <input id="search-date" type="date" aria-label="Parking date">
+                <input id="search-time" type="time" aria-label="Arrival time">
+                <select id="search-hours" aria-label="Duration">
+                    <option value="1">1 hr</option>
+                    <option value="2">2 hrs</option>
+                    <option value="3">3 hrs</option>
+                    <option value="4">4 hrs</option>
+                    <option value="6">6 hrs</option>
+                    <option value="8">8 hrs</option>
+                    <option value="12">12 hrs</option>
+                    <option value="24">24 hrs</option>
+                </select>
+                <button type="submit">Check availability</button>
+            </form>
+        </section>
+
+        <div class="notices-strip" id="notices-strip" style="display:none"></div>
+
+        <section id="places-section">
+            <div class="section-head">
+                <h2>Available parking</h2>
+                <span id="result-count">Loading locations...</span>
+            </div>
+            <div class="places" id="places">
+                <div class="empty-admin">Loading parking locations from MySQL...</div>
+            </div>
+        </section>
+
+        <section class="reserve" id="booking-area">
+            <section class="panel booking" id="booking-panel">
+                <div id="booking-fields">
+                    <div class="steps">
+                        <div class="step active">1 · Select slot</div>
+                        <div class="step">2 · UPI payment</div>
+                        <div class="step">3 · Pending / Confirmed</div>
+                    </div>
+                    <h2>Book your parking</h2>
+                    <p class="panel-intro" id="selection-hint">Choose a parking location above to see available slots.</p>
+                    <div class="fields">
+                        <div class="field">
+                            <label for="book-date">Parking date</label>
+                            <input id="book-date" type="date">
+                        </div>
+                        <div class="field">
+                            <label for="arrival-time">Arrival time</label>
+                            <input id="arrival-time" type="time">
+                        </div>
+                        <div class="field">
+                            <label for="hours">Duration</label>
+                            <select id="hours">
+                                <option value="1">1 hour</option>
+                                <option value="2">2 hours</option>
+                                <option value="3">3 hours</option>
+                                <option value="4">4 hours</option>
+                                <option value="6">6 hours</option>
+                                <option value="8">8 hours</option>
+                                <option value="12">12 hours</option>
+                                <option value="24">24 hours</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="vehicle-number">Vehicle number *</label>
+                            <input id="vehicle-number" placeholder="e.g. TN39AB1234" maxlength="20">
+                        </div>
+                        <div class="field full">
+                            <div class="slot-meta-row">
+                                <label style="margin:0">Choose an available slot</label>
+                                <div class="slot-legend">
+                                    <span><i class="dot free"></i> Available</span>
+                                    <span><i class="dot sel"></i> Selected</span>
+                                    <span><i class="dot busy"></i> Booked</span>
+                                </div>
+                            </div>
+                            <div class="slot-grid" id="slot-grid">
+                                <span style="font-size:11px;color:var(--muted)">Select a parking location first</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="total">
+                        <div class="total-row"><span>Parking</span><strong id="sum-place">—</strong></div>
+                        <div class="total-row"><span>Slot</span><strong id="sum-slot">—</strong></div>
+                        <div class="total-row"><span>Price per hour</span><strong id="sum-rate">—</strong></div>
+                        <div class="total-row"><span>Duration</span><strong id="sum-hours">1 hour</strong></div>
+                        <div class="total-row total-final"><span>Total due (Demo)</span><strong id="sum-total">—</strong></div>
+                    </div>
+                    <button class="continue" id="continue" type="button" disabled>Continue to demo payment →</button>
+                </div>
+
+                <div class="payment" id="payment">
+                    <div class="steps">
+                        <div class="step">1 · Select slot</div>
+                        <div class="step active">2 · UPI payment</div>
+                        <div class="step">3 · Pending / Confirmed</div>
+                    </div>
+                    <h2>UPI Payment <span class="demo-pill">DEMO</span></h2>
+                    <div class="demo-pay-banner">
+                        ⚠ <strong>DEMO PAYMENT ONLY:</strong> No real payment gateway is connected. Do not send real money. The UPI ID and QR below are demo details saved by the admin. <strong>No real money is charged.</strong>
+                    </div>
+                    <div class="summary" id="pay-summary"></div>
+                    <div class="upi-box">
+                        <div class="upi-row"><span>Pay to UPI ID (Demo)</span><strong id="pay-upi-id">Loading...</strong></div>
+                        <div class="upi-row"><span>Exact amount</span><strong class="upi-amount" id="pay-amount">—</strong></div>
+                        <div class="upi-qr-wrap" id="pay-qr-wrap">
+                            <div class="upi-qr-missing">Loading QR code...</div>
+                        </div>
+                        <div class="upi-actions">
+                            <a class="open-upi disabled" id="open-upi-app" href="#" target="_blank" rel="noopener">Open UPI App (Demo)</a>
+                            <div class="pay-pending-note">On mobile, the UPI app opens with this UPI ID and amount filled in. On desktop, scan the QR with your UPI app. This is a demo — do not send real money.</div>
+                        </div>
+                    </div>
+                    <div class="upi-status-line" id="pay-status-line">
+                        Payment status: <b>Pending</b>. After paying (demo), enter the UPI reference / UTR number below. Payment stays Pending until the admin checks the receipt and confirms it.
+                    </div>
+                    <div class="field full" style="margin-top:10px">
+                        <label for="pay-ref">UPI reference / UTR number *</label>
+                        <div class="upi-ref-row">
+                            <input id="pay-ref" placeholder="e.g. 426812345678 (demo reference)" maxlength="40" autocomplete="off">
+                            <button id="submit-ref" type="button">Submit reference</button>
+                        </div>
+                        <div class="pay-pending-note" style="margin-top:6px">Entering a reference does NOT mark the payment paid. Only the admin can confirm the payment after checking the receipt.</div>
+                    </div>
+                    <button class="pay-later" id="pay-later" type="button">Skip for now — keep booking as Pending</button>
+                    <button class="continue btn-back" id="back" type="button">← Back to slot selection</button>
+                </div>
+
+                <div class="success" id="success">
+                    <div class="steps">
+                        <div class="step">1 · Select slot</div>
+                        <div class="step">2 · UPI payment</div>
+                        <div class="step active">3 · Pending / Confirmed</div>
+                    </div>
+                    <div class="check">✓</div>
+                    <h2 id="success-title">Parking booked!</h2>
+                    <p id="success-copy"></p>
+                    <div class="summary" id="success-details" style="text-align:left;margin:12px 0"></div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <button class="continue" id="new-booking" type="button" style="flex:1">Book another spot</button>
+                        <a class="continue btn-back" href="#my-bookings" style="flex:1;display:grid;place-items:center">View booking history</a>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="panel">
+                <h2>Booking summary</h2>
+                <p class="panel-intro">Live pricing and selected slot details.</p>
+                <div class="summary" id="side-summary">No parking location selected yet.</div>
+                <div class="total" style="margin-top:12px">
+                    <div class="total-row"><span>Database</span><strong>MySQL Connected</strong></div>
+                    <div class="total-row"><span>Payment mode</span><strong>DEMO (No real charge)</strong></div>
+                    <div class="total-row"><span>Cancellation</span><strong>Free anytime</strong></div>
+                </div>
+            </aside>
+        </section>
+
+        <!-- Booking History & Cancellation -->
+        <section class="panel history-section" id="my-bookings">
+            <div class="section-head" style="margin-top:0">
+                <div>
+                    <h2>My booking history</h2>
+                    <span id="history-note">Loading your bookings from MySQL...</span>
+                </div>
+                <div class="filter-pills">
+                    <button class="pill active" type="button" data-hstatus="">All</button>
+                    <button class="pill" type="button" data-hstatus="confirmed">Confirmed</button>
+                    <button class="pill" type="button" data-hstatus="pending_payment">Pending</button>
+                    <button class="pill" type="button" data-hstatus="completed">Completed</button>
+                    <button class="pill" type="button" data-hstatus="cancelled">Cancelled</button>
+                    <button class="pill" type="button" data-hstatus="expired">Expired</button>
+                </div>
+            </div>
+            <div class="history-list" id="history-list">
+                <div class="empty-admin">Loading booking history...</div>
+            </div>
+        </section>
+
+        <footer class="footer">© 2026 Car Parking · Connected to MySQL · Demo payment mode only (no real money is charged)</footer>
+    </main>
+
+    <!-- Confirm Cancel Modal -->
+    <div class="modal-backdrop" id="confirm-modal">
+        <div class="modal" role="dialog" aria-modal="true">
+            <h3 id="confirm-title">Cancel booking?</h3>
+            <p id="confirm-text">Are you sure you want to cancel this booking? The slot will become available again immediately.</p>
+            <div class="modal-actions">
+                <button type="button" id="confirm-yes" style="background:var(--bad-bg);color:var(--bad-ink)">Yes, cancel</button>
+                <button type="button" id="confirm-no" style="background:var(--soft);color:var(--ink)">Keep booking</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script type="module">
+        import { api, escapeHtml, money, initTheme, showToast, getUser, clearAuth, todayLocalDate, nextRoundedDateTime, statusLabel } from './shared/app.js';
+
+        initTheme(document.querySelector('#theme'));
+
+        const user = getUser();
+        const authLink = document.querySelector('#auth-link');
+        if (user) {
+            document.querySelector('#welcome-name').textContent = 'Welcome, ' + user.name.split(' ')[0];
+            authLink.textContent = 'Sign out';
+            authLink.href = '#';
+            authLink.addEventListener('click', async e => {
+                e.preventDefault();
+                try { await api('auth/logout', { method: 'POST' }); } catch {}
+                clearAuth();
+                window.location.href = 'login.html';
+            });
+            document.querySelector('#history-note').textContent = `Showing bookings for ${user.email} (saved in MySQL).`;
+        } else {
+            document.querySelector('#history-note').textContent = 'Guest demo mode: showing demo customer bookings. Sign in for your personal account.';
+        }
+
+        // Initialize date/time inputs
+        const todayStr = todayLocalDate();
+        const defaultSlot = nextRoundedDateTime();
+        const searchLoc = document.querySelector('#search-location');
+        const searchDate = document.querySelector('#search-date');
+        const searchTime = document.querySelector('#search-time');
+        const searchHours = document.querySelector('#search-hours');
+        const bookDate = document.querySelector('#book-date');
+        const arrivalTime = document.querySelector('#arrival-time');
+        const hoursEl = document.querySelector('#hours');
+        const vehicleEl = document.querySelector('#vehicle-number');
+
+        searchDate.min = todayStr; bookDate.min = todayStr;
+        searchDate.value = defaultSlot.date; bookDate.value = defaultSlot.date;
+        searchTime.value = defaultSlot.time; arrivalTime.value = defaultSlot.time;
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('location')) searchLoc.value = params.get('location');
+        if (params.get('date') && params.get('date') >= todayStr) {
+            searchDate.value = params.get('date');
+            bookDate.value = params.get('date');
+        }
+        if (params.get('time')) {
+            searchTime.value = params.get('time');
+            arrivalTime.value = params.get('time');
+        }
+
+        let cachedLocations = [];
+        let selected = null;
+        let selectedSlotCode = '';
+        let historyStatus = '';
+        let slotRequest = 0;
+
+        // Cancel confirmation modal
+        let cancelCallback = null;
+        function askCancel(code, onConfirm) {
+            document.querySelector('#confirm-title').textContent = `Cancel booking ${code}?`;
+            document.querySelector('#confirm-text').textContent = 'This will cancel the reservation in MySQL, mark any demo payment as refunded, and free the slot immediately.';
+            cancelCallback = onConfirm;
+            document.querySelector('#confirm-modal').classList.add('show');
+        }
+        document.querySelector('#confirm-no').addEventListener('click', () => {
+            document.querySelector('#confirm-modal').classList.remove('show');
+        });
+        document.querySelector('#confirm-yes').addEventListener('click', async () => {
+            document.querySelector('#confirm-modal').classList.remove('show');
+            if (cancelCallback) { const fn = cancelCallback; cancelCallback = null; await fn(); }
+        });
+
+        async function loadLocations(scrollToResults = false) {
+            const qs = new URLSearchParams({
+                date: bookDate.value,
+                time: arrivalTime.value,
+                hours: hoursEl.value
+            });
+            cachedLocations = await api('locations?' + qs.toString());
+            renderPlaces();
+            if (selected) {
+                selected = cachedLocations.find(l => l.id === selected.id) || null;
+            }
+            if (scrollToResults) {
+                document.querySelector('#places-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function renderPlaces() {
+            const filter = searchLoc.value.trim().toLowerCase();
+            const list = cachedLocations.filter(p =>
+                (p.name + ' ' + p.address + ' ' + p.city + ' ' + p.kind).toLowerCase().includes(filter)
+            );
+            const countEl = document.querySelector('#result-count');
+            countEl.textContent = `${list.length} ${list.length === 1 ? 'location' : 'locations'} · ${bookDate.value} at ${arrivalTime.value} (${hoursEl.value}h)`;
+
+            const grid = document.querySelector('#places');
+            if (!list.length) {
+                grid.innerHTML = '<div class="empty-admin">No parking locations match your search. Try clearing the search box.</div>';
+                return;
+            }
+
+            grid.innerHTML = list.map(p => {
+                const avail = p.availableSlots !== null ? p.availableSlots : p.slots;
+                const isFull = avail === 0;
+                return `
+                    <article class="place ${selected && selected.id === p.id ? 'selected' : ''}" data-id="${escapeHtml(p.id)}">
+                        <div class="picture">
+                            ${p.photo ? `<img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}">` : '<div class="picon">⌖</div>'}
+                            <span class="tag ${isFull ? 'full' : ''}">${avail} / ${p.slots} free</span>
+                        </div>
+                        <div class="place-info">
+                            <div>
+                                <strong>${escapeHtml(p.name)}</strong>
+                                <small>⌖ ${escapeHtml(p.address)}, ${escapeHtml(p.city)}</small>
+                                <small>${escapeHtml(p.kind)}</small>
+                                <div class="security-badges">${(p.security || []).map(f => `<span class="security-badge">✓ ${escapeHtml(f)}</span>`).join('')}</div>
+                            </div>
+                            <div class="price">${money(p.price)}<small>/ hour</small></div>
+                        </div>
+                    </article>`;
+            }).join('');
+
+            grid.querySelectorAll('.place').forEach(card => {
+                card.addEventListener('click', () => {
+                    const loc = cachedLocations.find(p => p.id === card.dataset.id);
+                    if (loc) selectPlace(loc, true);
+                });
+            });
+        }
+
+        function selectPlace(p, scroll = false) {
+            selected = p;
+            selectedSlotCode = '';
+            // Ensure step 1 is visible
+            document.querySelector('#booking-fields').classList.remove('hide');
+            document.querySelector('#payment').classList.remove('show');
+            document.querySelector('#success').classList.remove('show');
+
+            renderPlaces();
+            document.querySelector('#selection-hint').textContent = p
+                ? `Selected: ${p.name}. Pick your date, time, duration, vehicle number, and an available slot.`
+                : 'Choose a parking location above to see available slots.';
+            document.querySelector('#sum-place').textContent = p ? p.name : '—';
+            document.querySelector('#sum-rate').textContent = p ? `${money(p.price)} / hour` : '—';
+            refreshSlots();
+            if (scroll && p) {
+                document.querySelector('#booking-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        async function refreshSlots() {
+            const reqId = ++slotRequest;
+            const grid = document.querySelector('#slot-grid');
+            selectedSlotCode = '';
+            updateTotal();
+
+            if (!selected) {
+                grid.innerHTML = '<span style="font-size:11px;color:var(--muted)">Select a parking location first</span>';
+                return;
+            }
+            if (!bookDate.value || !arrivalTime.value) {
+                grid.innerHTML = '<span style="font-size:11px;color:var(--muted)">Choose a date and arrival time</span>';
+                return;
+            }
+            grid.innerHTML = '<span style="font-size:11px;color:var(--muted)">Checking MySQL availability...</span>';
+            try {
+                const qs = new URLSearchParams({
+                    locationId: selected.id,
+                    date: bookDate.value,
+                    time: arrivalTime.value,
+                    hours: hoursEl.value
+                });
+                const data = await api('availability?' + qs.toString());
+                if (reqId !== slotRequest) return;
+
+                grid.replaceChildren();
+                if (!data.slots.length) {
+                    grid.innerHTML = '<span style="font-size:11px;color:var(--bad-ink)">No active slots configured at this location.</span>';
+                    return;
+                }
+                const frag = document.createDocumentFragment();
+                for (const s of data.slots) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'slot' + (s.available ? '' : ' unavailable');
+                    btn.textContent = s.slot_code;
+                    if (!s.available) {
+                        btn.disabled = true;
+                        btn.title = `${s.slot_code} is already booked for this time`;
+                    } else {
+                        btn.title = `Select slot ${s.slot_code}`;
+                        btn.addEventListener('click', () => {
+                            selectedSlotCode = s.slot_code;
+                            grid.querySelectorAll('.slot').forEach(b => b.classList.toggle('active', b === btn));
+                            updateTotal();
+                        });
+                    }
+                    frag.appendChild(btn);
+                }
+                grid.appendChild(frag);
+            } catch (e) {
+                if (reqId === slotRequest) {
+                    grid.innerHTML = `<span style="font-size:11px;color:var(--bad-ink)">Could not load slots: ${escapeHtml(e.message)}</span>`;
+                }
+            }
+        }
+
+        function calcEndTime(startTime, hours) {
+            if (!/^\d{2}:\d{2}$/.test(startTime || '')) return '—';
+            const [hh, mm] = startTime.split(':').map(Number);
+            const endH = (hh + Number(hours)) % 24;
+            return String(endH).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+        }
+
+        function updateTotal() {
+            const hrs = Number(hoursEl.value || 1);
+            const total = selected ? Number(selected.price) * hrs : 0;
+            const endT = calcEndTime(arrivalTime.value, hrs);
+
+            document.querySelector('#sum-slot').textContent = selectedSlotCode || '—';
+            document.querySelector('#sum-hours').textContent = `${hrs} ${hrs === 1 ? 'hour' : 'hours'}`;
+            document.querySelector('#sum-total').textContent = selected ? money(total) : '—';
+            document.querySelector('#continue').disabled = !selected || !selectedSlotCode;
+
+            document.querySelector('#side-summary').innerHTML = selected
+                ? `<b>${escapeHtml(selected.name)}</b><br>${escapeHtml(selected.address)}, ${escapeHtml(selected.city)}<br><br>` +
+                  `Slot: <b>${escapeHtml(selectedSlotCode || 'Choose a slot')}</b><br>` +
+                  `Date: <b>${escapeHtml(bookDate.value || '—')}</b><br>` +
+                  `Time: <b>${escapeHtml(arrivalTime.value)} – ${escapeHtml(endT)}</b> (${hrs}h)<br>` +
+                  `Vehicle: <b>${escapeHtml(vehicleEl.value.trim().toUpperCase() || 'Not entered')}</b><br>` +
+                  `Total (Demo): <b>${money(total)}</b>`
+                : 'No parking location selected yet.';
+        }
+
+        vehicleEl.addEventListener('input', updateTotal);
+
+        // Keep top search and booking form synced
+        searchDate.addEventListener('change', () => { bookDate.value = searchDate.value; loadLocations().then(refreshSlots); });
+        searchTime.addEventListener('change', () => { arrivalTime.value = searchTime.value; loadLocations().then(refreshSlots); });
+        searchHours.addEventListener('change', () => { hoursEl.value = searchHours.value; loadLocations().then(refreshSlots); });
+        bookDate.addEventListener('change', () => { searchDate.value = bookDate.value; loadLocations().then(refreshSlots); });
+        arrivalTime.addEventListener('change', () => { searchTime.value = arrivalTime.value; loadLocations().then(refreshSlots); });
+        hoursEl.addEventListener('change', () => { searchHours.value = hoursEl.value; loadLocations().then(refreshSlots); });
+
+        document.querySelector('#search').addEventListener('submit', e => {
+            e.preventDefault();
+            bookDate.value = searchDate.value;
+            arrivalTime.value = searchTime.value;
+            hoursEl.value = searchHours.value;
+            loadLocations(true).then(refreshSlots);
+        });
+
+        // Booking steps + UPI payment (DEMO)
+        let currentBooking = null;
+
+        async function loadUpiForLocation(locationId) {
+            const idEl = document.querySelector('#pay-upi-id');
+            const qrWrap = document.querySelector('#pay-qr-wrap');
+            const openLink = document.querySelector('#open-upi-app');
+            idEl.textContent = 'Loading...';
+            qrWrap.innerHTML = '<div class="upi-qr-missing">Loading QR code...</div>';
+            openLink.classList.add('disabled');
+            openLink.href = '#';
+            try {
+                const upi = await api('upi?locationId=' + encodeURIComponent(locationId));
+                if (!upi.configured) {
+                    idEl.textContent = 'Admin has not set a UPI ID yet';
+                    qrWrap.innerHTML = '<div class="upi-qr-missing">Admin has not uploaded a UPI QR code yet. Contact the admin or pay at the location.</div>';
+                    return upi;
+                }
+                idEl.textContent = upi.upi_id;
+                if (upi.qr_image) {
+                    qrWrap.innerHTML = `<img src="${escapeHtml(upi.qr_image)}" alt="Admin UPI QR code (Demo)"><small>Scan with any UPI app (Demo only)</small>`;
+                } else {
+                    qrWrap.innerHTML = '<div class="upi-qr-missing">Admin has not uploaded a UPI QR code yet. Use the UPI ID above.</div>';
+                }
+                return upi;
+            } catch (e) {
+                idEl.textContent = 'Could not load UPI details';
+                qrWrap.innerHTML = `<div class="upi-qr-missing">${escapeHtml(e.message)}</div>`;
+                return null;
+            }
+        }
+
+        async function openPaymentStep(booking) {
+            currentBooking = booking;
+            document.querySelector('#booking-fields').classList.add('hide');
+            document.querySelector('#success').classList.remove('show');
+            document.querySelector('#payment').classList.add('show');
+            document.querySelector('#pay-ref').value = booking.payment_reference || '';
+            document.querySelector('#pay-amount').textContent = money(booking.amount);
+            const endT = calcEndTime(booking.start_time, booking.hours);
+            document.querySelector('#pay-summary').innerHTML =
+                `Booking ID: <b>${escapeHtml(booking.id)}</b><br>` +
+                `Location: <b>${escapeHtml(booking.place)}</b> · Slot: <b>${escapeHtml(booking.slot)}</b><br>` +
+                `Vehicle: <b>${escapeHtml(booking.vehicle_number)}</b><br>` +
+                `Date &amp; Time: <b>${escapeHtml(booking.date)}</b> · <b>${escapeHtml(booking.start_time)} – ${escapeHtml(endT)}</b> (${booking.hours}h)<br>` +
+                `Amount to pay (INR): <b>${money(booking.amount)}</b>`;
+
+            const upi = await loadUpiForLocation(booking.location_id);
+            const openLink = document.querySelector('#open-upi-app');
+            if (upi && upi.configured) {
+                const amount = Number(booking.amount).toFixed(2);
+                openLink.href = `upi://pay?pa=${upi.upi_id}&pn=${encodeURIComponent('Car Parking Demo')}&am=${amount}&cu=INR&tn=${encodeURIComponent(booking.id)}`;
+                openLink.classList.remove('disabled');
+            }
+            document.querySelector('#payment').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function showSuccessPanel(booking, reference) {
+            document.querySelector('#payment').classList.remove('show');
+            document.querySelector('#success').classList.add('show');
+            document.querySelector('#success .check').textContent = '⏳';
+            document.querySelector('#success-title').textContent = 'Booking placed — payment pending';
+            document.querySelector('#success-copy').textContent =
+                'Saved in MySQL. This used DEMO payment mode — no real money was charged. Payment stays Pending until the admin checks the receipt and confirms it.';
+            document.querySelector('#success-details').innerHTML =
+                `Booking ID: <b>${escapeHtml(booking.id)}</b><br>` +
+                `Location: <b>${escapeHtml(booking.place)}</b> · Slot: <b>${escapeHtml(booking.slot)}</b><br>` +
+                `Vehicle: <b>${escapeHtml(booking.vehicle_number)}</b><br>` +
+                `Date &amp; Time: <b>${escapeHtml(booking.date)}</b> · <b>${escapeHtml(booking.start_time)} – ${escapeHtml(booking.end_time)}</b> (${booking.hours}h)<br>` +
+                `Amount: <b>${money(booking.amount)}</b><br>` +
+                `Payment: <b>Pending</b> <span class="demo-tag">DEMO UPI</span><br>` +
+                `UPI reference: <b>${escapeHtml(reference || 'Not submitted yet')}</b><br>` +
+                `Booking status: <b>Pending admin confirmation</b>`;
+            document.querySelector('#success').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        document.querySelector('#continue').addEventListener('click', async () => {
+            if (!selected || !selectedSlotCode) return;
+            const vehicle = vehicleEl.value.trim().toUpperCase();
+            if (!vehicle) {
+                vehicleEl.focus();
+                showToast('Please enter your vehicle number (e.g. TN39AB1234)');
+                return;
+            }
+            const btn = document.querySelector('#continue');
+            btn.disabled = true;
+            try {
+                const res = await api('bookings', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        locationId: selected.id,
+                        slotCode: selectedSlotCode,
+                        vehicleNumber: vehicle,
+                        date: bookDate.value,
+                        time: arrivalTime.value,
+                        hours: Number(hoursEl.value)
+                    })
+                });
+                showToast('Booking created. Complete the demo UPI payment.');
+                await Promise.all([loadLocations(), loadHistory()]);
+                await openPaymentStep(res);
+            } catch (err) {
+                showToast(err.message);
+            } finally {
+                btn.disabled = !selected || !selectedSlotCode;
+            }
+        });
+
+        document.querySelector('#back').addEventListener('click', () => {
+            document.querySelector('#payment').classList.remove('show');
+            document.querySelector('#booking-fields').classList.remove('hide');
+        });
+
+        document.querySelector('#submit-ref').addEventListener('click', async () => {
+            if (!currentBooking) return;
+            const ref = document.querySelector('#pay-ref').value.trim();
+            if (ref.length < 6) {
+                showToast('Enter a valid UPI reference / UTR number (at least 6 characters).');
+                return;
+            }
+            const btn = document.querySelector('#submit-ref');
+            btn.disabled = true;
+            try {
+                const res = await api(`bookings/${encodeURIComponent(currentBooking.id)}/payment-reference`, {
+                    method: 'POST',
+                    body: JSON.stringify({ reference: ref })
+                });
+                currentBooking.payment_reference = res.payment_reference;
+                showToast('Reference saved. Payment is Pending until admin confirms.');
+                showSuccessPanel(currentBooking, res.payment_reference);
+                await Promise.all([loadLocations(), loadHistory()]);
+            } catch (err) {
+                showToast(err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.querySelector('#pay-later').addEventListener('click', () => {
+            if (!currentBooking) return;
+            showSuccessPanel(currentBooking, currentBooking.payment_reference || '');
+            showToast('Booking kept as Pending. You can submit the UPI reference later from My bookings.');
+        });
+
+        document.querySelector('#new-booking').addEventListener('click', () => {
+            currentBooking = null;
+            document.querySelector('#success').classList.remove('show');
+            document.querySelector('#booking-fields').classList.remove('hide');
+            selectPlace(selected, false);
+        });
+
+        // Booking History
+        async function loadHistory() {
+            const listEl = document.querySelector('#history-list');
+            const qs = new URLSearchParams({ mine: '1' });
+            if (historyStatus) qs.set('status', historyStatus);
+            try {
+                const bookings = await api('bookings?' + qs.toString());
+                if (!bookings.length) {
+                    listEl.innerHTML = '<div class="empty-admin">No bookings found for this filter yet.</div>';
+                    return;
+                }
+                listEl.innerHTML = bookings.map(b => {
+                    const canCancel = b.status === 'pending_payment' || b.status === 'confirmed';
+                    const canPay = b.status === 'pending_payment';
+                    return `
+                        <article class="booking-card">
+                            <div>
+                                <h3>${escapeHtml(b.place)} — Slot ${escapeHtml(b.slot)} <span class="status-badge status-${escapeHtml(b.status)}">${escapeHtml(statusLabel(b.status))}</span></h3>
+                                <div class="booking-meta">
+                                    <span>Code: <b>${escapeHtml(b.id)}</b></span>
+                                    <span>Vehicle: <b>${escapeHtml(b.vehicle_number)}</b></span>
+                                    <span>Date: <b>${escapeHtml(b.date)}</b></span>
+                                    <span>Time: <b>${escapeHtml(b.start_time)} – ${escapeHtml(b.end_time)}</b> (${b.hours}h)</span>
+                                    <span>Payment: <b>${escapeHtml(b.payment_status)}</b> <span class="demo-tag">DEMO</span></span>
+                                    ${b.payment_reference ? `<span>UPI ref: <b>${escapeHtml(b.payment_reference)}</b></span>` : ''}
+                                </div>
+                            </div>
+                            <div class="booking-right">
+                                <div class="booking-amt">${money(b.amount)}</div>
+                                <div class="action-row">
+                                    ${canPay ? `<button class="btn-sm btn-pay-now" type="button" data-pay-code="${escapeHtml(b.id)}">${b.payment_reference ? 'View / update UPI payment' : 'Pay via UPI (Demo)'}</button>` : ''}
+                                    ${canCancel ? `<button class="btn-sm btn-cancel" type="button" data-cancel-code="${escapeHtml(b.id)}">Cancel booking</button>` : ''}
+                                </div>
+                            </div>
+                        </article>`;
+                }).join('');
+
+                listEl.querySelectorAll('[data-pay-code]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const booking = bookings.find(x => x.id === btn.dataset.payCode);
+                        if (!booking) return;
+                        await openPaymentStep(booking);
+                    });
+                });
+
+                listEl.querySelectorAll('[data-cancel-code]').forEach(btn => {
+                    const code = btn.dataset.cancelCode;
+                    btn.addEventListener('click', () => {
+                        askCancel(code, async () => {
+                            try {
+                                await api(`bookings/${code}/cancel`, { method: 'POST' });
+                                showToast(`Booking ${code} cancelled. Slot is now free!`);
+                                await Promise.all([loadHistory(), loadLocations()]);
+                                if (selected) await refreshSlots();
+                            } catch (err) {
+                                showToast(err.message);
+                            }
+                        });
+                    });
+                });
+            } catch (err) {
+                if (/session has expired/i.test(err.message)) {
+                    clearAuth();
+                    listEl.innerHTML = '<div class="empty-admin">Your session has expired. <a href="login.html?role=customer" style="color:var(--deep);font-weight:700">Sign in again</a> to see your bookings.</div>';
+                    return;
+                }
+                listEl.innerHTML = `<div class="empty-admin">Could not load bookings: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        document.querySelectorAll('[data-hstatus]').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('[data-hstatus]').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                historyStatus = pill.dataset.hstatus;
+                loadHistory();
+            });
+        });
+
+        async function loadNotices() {
+            const strip = document.querySelector('#notices-strip');
+            try {
+                const items = await api('notices');
+                if (!items.length) { strip.style.display = 'none'; return; }
+                strip.style.display = 'grid';
+                strip.innerHTML = items.slice(0, 4).map(n => `
+                    <article class="notice-card">
+                        <strong>${escapeHtml(n.title)}</strong>
+                        <p>${escapeHtml(n.message)}</p>
+                        <small>${escapeHtml(n.location_name)}</small>
+                    </article>`).join('');
+            } catch {
+                strip.style.display = 'none';
+            }
+        }
+
+        // Initial load
+        (async () => {
+            try {
+                await Promise.all([loadLocations(), loadHistory(), loadNotices()]);
+                const targetLocId = params.get('locationId');
+                if (targetLocId) {
+                    const found = cachedLocations.find(l => l.id === targetLocId);
+                    if (found) selectPlace(found, true);
+                }
+            } catch (err) {
+                document.querySelector('#places').innerHTML = `<div class="empty-admin">Could not connect to backend API (${escapeHtml(err.message)}). Run <code>npm run start:all</code> with MySQL running.</div>`;
+                showToast('API error: ' + err.message);
+            }
+        })();
+    </script>
+</body>
+
+</html>

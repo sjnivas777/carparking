@@ -1,0 +1,17 @@
+{
+  "name": "carparking",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "start:all": "node start-local.js"
+  },
+  "devDependencies": {
+    "oxlint": "^1.98.0",
+    "vite": "^8.4.5"
+  }
+}

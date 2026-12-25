@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#D3D3FF">
+    <title>Car Parking — Find your spot</title>
+    <style>
+        :root {
+            --lav: #D3D3FF;
+            --pur: #CEB5FF;
+            --sky: #8EC1DE;
+            --blue: #80A8FF;
+            --bg: #f8f8ff;
+            --card: #fff;
+            --ink: #25243b;
+            --muted: #77778e;
+            --line: #e5e4f1;
+            --deep: #465fa8;
+            --soft: #f2f1ff;
+            --shadow: 0 18px 50px #302b5c12
+        }
+
+        :root[data-theme=dark] {
+            color-scheme: dark;
+            --bg: #171827;
+            --card: #232438;
+            --ink: #f1f0ff;
+            --muted: #b5b3cb;
+            --line: #414158;
+            --deep: #a0b9ff;
+            --soft: #2c2c46;
+            --shadow: 0 18px 50px #0005
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        .wrap {
+            width: min(1120px, calc(100% - 42px));
+            margin: 0 auto
+        }
+
+        .nav {
+            height: 74px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px
+        }
+
+        .brand {
+            font-weight: 800;
+            letter-spacing: -.05em;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            white-space: nowrap
+        }
+
+        .brand-mark {
+            display: inline-grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            margin-right: 8px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--pur), var(--sky));
+            font-size: 15px;
+            color: #25243b
+        }
+
+        .links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 500
+        }
+
+        .links a:hover {
+            color: var(--deep)
+        }
+
+        .theme-btn {
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--muted);
+            padding: 8px 12px;
+            border-radius: 9px;
+            font: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap
+        }
+
+        .theme-btn:hover {
+            border-color: var(--blue);
+            color: var(--ink)
+        }
+
+        .nav-cta {
+            background: var(--ink);
+            color: var(--card);
+            padding: 10px 15px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap
+        }
+
+        :root[data-theme=dark] .nav-cta {
+            background: linear-gradient(110deg, var(--blue), var(--sky));
+            color: #202746
+        }
+
+        .hero {
+            position: relative;
+            isolation: isolate;
+            padding: 58px 0 34px;
+            display: grid;
+            grid-template-columns: 1fr .82fr;
+            align-items: center;
+            gap: 42px
+        }
+
+        .hero:before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            width: 470px;
+            height: 470px;
+            border-radius: 50%;
+            right: 1%;
+            top: 8px;
+            background: linear-gradient(140deg, #D3D3FF 0%, #CEB5FF 42%, #8EC1DE 73%, #80A8FF 100%);
+            opacity: .68;
+            filter: blur(1px)
+        }
+
+        :root[data-theme=dark] .hero:before {
+            opacity: .24
+        }
+
+        .hero-copy {
+            max-width: 600px
+        }
+
+        .eyebrow {
+            color: var(--deep);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .18em;
+            font-weight: 800
+        }
+
+        .hero h1 {
+            font-size: clamp(46px, 6.8vw, 80px);
+            line-height: .97;
+            letter-spacing: -.07em;
+            margin: 16px 0 16px
+        }
+
+        .hero h1 span {
+            font-family: Georgia, serif;
+            font-weight: 400;
+            font-style: italic;
+            color: #526fc9
+        }
+
+        :root[data-theme=dark] .hero h1 span {
+            color: #a0b9ff
+        }
+
+        .hero-copy p {
+            max-width: 475px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.75;
+            margin: 0
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 22px
+        }
+
+        .btn-soft {
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            padding: 10px 15px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 700
+        }
+
+        .btn-soft:hover {
+            border-color: var(--blue);
+            color: var(--deep)
+        }
+
+        .hero-visual {
+            min-height: 340px;
+            position: relative;
+            display: grid;
+            place-items: center
+        }
+
+        .pin-card {
+            width: min(310px, 85%);
+            height: 280px;
+            position: relative;
+            border: 10px solid #ffffffc9;
+            border-radius: 28px;
+            background: #e8e9ff;
+            box-shadow: 0 25px 65px #45509a25;
+            transform: rotate(3deg);
+            overflow: hidden;
+            animation: float 5s ease-in-out infinite
+        }
+
+        .road {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent 15%, #a2a2bc 15% 26%, transparent 26% 42%, #a2a2bc 42% 55%, transparent 55% 72%, #a2a2bc 72% 84%, transparent 84%), linear-gradient(#dfe3f7, #c8d6f0)
+        }
+
+        .road:after {
+            content: '';
+            position: absolute;
+            left: -20px;
+            right: -20px;
+            top: 43%;
+            height: 62px;
+            background: #f7f7fb;
+            transform: rotate(-18deg);
+            box-shadow: 0 4px 0 #c4c8d8, 0 -4px 0 #c4c8d8
+        }
+
+        .map-pin {
+            position: absolute;
+            z-index: 2;
+            left: 47%;
+            top: 33%;
+            width: 56px;
+            height: 56px;
+            border-radius: 50% 50% 50% 0;
+            background: #6688e6;
+            transform: rotate(-45deg);
+            box-shadow: 0 9px 20px #4a64b550;
+            display: grid;
+            place-items: center
+        }
+
+        .map-pin:after {
+            content: 'P';
+            font-size: 20px;
+            font-weight: 850;
+            color: white;
+            transform: rotate(45deg)
+        }
+
+        .floating {
+            position: absolute;
+            z-index: 3;
+            padding: 11px 14px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--ink);
+            animation: float 4s ease-in-out infinite
+        }
+
+        .float-a {
+            top: 42px;
+            right: -3px
+        }
+
+        .float-b {
+            left: 0;
+            bottom: 46px;
+            animation-delay: -2s
+        }
+
+        .f-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #5cb874;
+            border-radius: 50%;
+            margin-right: 6px
+        }
+
+        .search-box {
+            position: relative;
+            z-index: 4;
+            margin: 6px auto 0;
+            padding: 14px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr auto;
+            gap: 9px
+        }
+
+        .search-field {
+            min-width: 0;
+            padding: 8px 12px;
+            border-right: 1px solid var(--line)
+        }
+
+        .search-field:last-of-type {
+            border: 0
+        }
+
+        .search-field label {
+            display: block;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--muted);
+            font-weight: 750;
+            margin-bottom: 5px
+        }
+
+        .search-field input {
+            width: 100%;
+            padding: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            font-size: 13px
+        }
+
+        .search-btn {
+            align-self: stretch;
+            padding: 0 22px;
+            border: 0;
+            border-radius: 9px;
+            background: linear-gradient(110deg, var(--blue), var(--sky));
+            color: #202746;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform .2s
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px)
+        }
+
+        .section {
+            padding: 68px 0 0
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 12px;
+            margin-bottom: 18px
+        }
+
+        .section-title h2 {
+            font-size: 27px;
+            letter-spacing: -.05em;
+            margin: 6px 0 0
+        }
+
+        .section-title p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 0
+        }
+
+        .spots {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px
+        }
+
+        .spot {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            transition: transform .2s, border-color .2s, box-shadow .2s
+        }
+
+        .spot:hover {
+            transform: translateY(-4px);
+            border-color: #9ba8ec;
+            box-shadow: var(--shadow)
+        }
+
+        .spot-art {
+            height: 152px;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #e3e3ff, #cbdcf4)
+        }
+
+        .spot:nth-child(3n+2) .spot-art {
+            background: linear-gradient(145deg, #e9dcff, #c5dafa)
+        }
+
+        .spot:nth-child(3n+3) .spot-art {
+            background: linear-gradient(145deg, #d8e9f2, #d5d4ff)
+        }
+
+        .spot-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .lot {
+            position: absolute;
+            inset: 28px 18px 14px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+            transform: perspective(260px) rotateX(14deg)
+        }
+
+        .bay {
+            border: 1px solid #ffffffbb;
+            border-radius: 6px;
+            background: #ffffff4d;
+            display: grid;
+            place-items: center;
+            font-size: 10px;
+            font-weight: 800;
+            color: #415178
+        }
+
+        .bay.filled {
+            background: #ffffffc8
+        }
+
+        .available {
+            position: absolute;
+            z-index: 2;
+            left: 9px;
+            top: 9px;
+            border-radius: 20px;
+            background: #fff;
+            padding: 5px 9px;
+            font-size: 10px;
+            font-weight: 750;
+            color: #354764
+        }
+
+        .spot-info {
+            padding: 13px 4px 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 8px;
+            flex: 1
+        }
+
+        .spot-info strong {
+            display: block;
+            font-size: 14px
+        }
+
+        .spot-info small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+            line-height: 1.4
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 9px
+        }
+
+        .badge {
+            border-radius: 999px;
+            padding: 3px 8px;
+            background: var(--soft);
+            color: var(--deep);
+            font-size: 10px;
+            font-weight: 650
+        }
+
+        .price {
+            white-space: nowrap;
+            color: var(--deep);
+            font-weight: 800;
+            font-size: 15px;
+            text-align: right
+        }
+
+        .price small {
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 10px
+        }
+
+        .spot-empty {
+            grid-column: 1/-1;
+            padding: 26px;
+            background: var(--card);
+            border: 1px dashed var(--line);
+            border-radius: 14px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px
+        }
+
+        .step {
+            padding: 20px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 13px
+        }
+
+        .step-num {
+            width: 31px;
+            height: 31px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--lav), var(--sky));
+            font-size: 11px;
+            font-weight: 850;
+            color: #25243b
+        }
+
+        .step h3 {
+            font-size: 14px;
+            margin: 14px 0 6px
+        }
+
+        .step p {
+            font-size: 12px;
+            line-height: 1.65;
+            color: var(--muted);
+            margin: 0
+        }
+
+        .cta {
+            margin: 68px 0 26px;
+            border-radius: 19px;
+            padding: 32px 34px;
+            background: linear-gradient(110deg, var(--lav), var(--pur) 55%, var(--sky));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            color: #292744
+        }
+
+        .cta .eyebrow {
+            color: #41487a
+        }
+
+        .cta h2 {
+            font: 32px Georgia, serif;
+            margin: 5px 0
+        }
+
+        .cta p {
+            font-size: 13px;
+            color: #444361;
+            margin: 0
+        }
+
+        .cta a {
+            background: #292744;
+            color: white;
+            padding: 13px 19px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap
+        }
+
+        .foot {
+            border-top: 1px solid var(--line);
+            padding: 20px 0 28px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .foot-links {
+            display: flex;
+            gap: 17px;
+            flex-wrap: wrap
+        }
+
+        .foot-links a:hover {
+            color: var(--deep)
+        }
+
+        .toast {
+            position: fixed;
+            z-index: 8;
+            bottom: 18px;
+            left: 50%;
+            transform: translate(-50%, 20px);
+            padding: 12px 16px;
+            background: #292744;
+            color: #fff;
+            border-radius: 10px;
+            font-size: 12px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            pointer-events: none;
+            transition: .25s
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0)
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity .55s, transform .55s
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: none
+        }
+
+        @keyframes float {
+            0%, 100% { translate: 0 0 }
+            50% { translate: 0 -8px }
+        }
+
+        @media(max-width:860px) {
+            .spots {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(max-width:760px) {
+            .wrap {
+                width: calc(100% - 28px)
+            }
+
+            .nav {
+                height: 64px
+            }
+
+            .links {
+                gap: 10px
+            }
+
+            .links a:not(.nav-cta) {
+                display: none
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 40px 0 20px
+            }
+
+            .hero:before {
+                width: 320px;
+                height: 320px;
+                right: 0;
+                top: 210px
+            }
+
+            .hero h1 {
+                font-size: clamp(46px, 12vw, 70px)
+            }
+
+            .hero-visual {
+                min-height: 270px
+            }
+
+            .pin-card {
+                height: 225px
+            }
+
+            .search-box {
+                grid-template-columns: 1fr 1fr;
+                padding: 10px
+            }
+
+            .search-field {
+                border-right: 0;
+                border-bottom: 1px solid var(--line);
+                padding: 9px
+            }
+
+            .search-btn {
+                min-height: 44px;
+                grid-column: 1/-1
+            }
+
+            .section {
+                padding-top: 52px
+            }
+
+            .spots, .steps {
+                grid-template-columns: 1fr
+            }
+
+            .section-title {
+                align-items: start;
+                flex-direction: column
+            }
+
+            .cta {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 24px;
+                margin-top: 52px
+            }
+
+            .foot {
+                gap: 12px;
+                flex-wrap: wrap
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            *, *:before, *:after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important
+            }
+            .reveal {
+                opacity: 1;
+                transform: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header class="nav">
+            <a class="brand" href="index.html"><span class="brand-mark">✳</span>Car Parking</a>
+            <nav class="links" aria-label="Main navigation">
+                <a href="#spots">Find parking</a>
+                <a href="#how">How it works</a>
+                <a href="customer.html">Book slot</a>
+                <button class="theme-btn" id="theme" type="button">☾ Dark</button>
+                <a class="nav-cta" href="login.html">Sign in / Admin ↗</a>
+            </nav>
+        </header>
+        <main>
+            <section class="hero">
+                <div class="hero-copy reveal visible">
+                    <div class="eyebrow">Parking made simple</div>
+                    <h1>Arrive easy.<br><span>Park happy.</span></h1>
+                    <p>Search live parking locations from MySQL, check available slots by date and time, and reserve your spot in seconds.</p>
+                    <div class="hero-actions">
+                        <a class="nav-cta" href="customer.html">Browse all parking →</a>
+                        <a class="btn-soft" href="login.html?role=admin">Admin dashboard</a>
+                    </div>
+                </div>
+                <div class="hero-visual reveal visible">
+                    <div class="pin-card">
+                        <div class="road"></div>
+                        <div class="map-pin"></div>
+                    </div>
+                    <div class="floating float-a"><i class="f-dot"></i><span id="hero-status">Live availability</span></div>
+                    <div class="floating float-b">📍 &nbsp; Instant slot booking</div>
+                </div>
+            </section>
+
+            <form class="search-box reveal visible" id="search">
+                <div class="search-field">
+                    <label for="location">Where are you going?</label>
+                    <input id="location" placeholder="City Parking, Mall, Bus Stand...">
+                </div>
+                <div class="search-field">
+                    <label for="date">Date</label>
+                    <input id="date" type="date" required>
+                </div>
+                <div class="search-field">
+                    <label for="time">Arrival time</label>
+                    <input id="time" type="time" required>
+                </div>
+                <button class="search-btn" type="submit">Find a spot &nbsp; ↗</button>
+            </form>
+
+            <section class="section" id="spots">
+                <div class="section-title reveal">
+                    <div>
+                        <div class="eyebrow">Live from MySQL</div>
+                        <h2>Parking picks</h2>
+                    </div>
+                    <p id="spots-subtitle">Loading active locations...</p>
+                </div>
+                <div class="spots" id="spots-grid">
+                    <div class="spot-empty">Loading parking locations from database...</div>
+                </div>
+            </section>
+
+            <section class="section" id="how">
+                <div class="section-title reveal">
+                    <div>
+                        <div class="eyebrow">Three easy steps</div>
+                        <h2>Park without the hassle</h2>
+                    </div>
+                    <p>From search to parked in just a few taps.</p>
+                </div>
+                <div class="steps">
+                    <article class="step reveal">
+                        <span class="step-num">01</span>
+                        <h3>Choose where you’re going</h3>
+                        <p>Search by destination, pick your parking date, arrival time, and duration.</p>
+                    </article>
+                    <article class="step reveal">
+                        <span class="step-num">02</span>
+                        <h3>Pick an available slot</h3>
+                        <p>See live available and booked slots for your exact time window directly from MySQL.</p>
+                    </article>
+                    <article class="step reveal">
+                        <span class="step-num">03</span>
+                        <h3>Demo checkout &amp; manage</h3>
+                        <p>Complete demo payment (no real money charged), view booking history, or cancel anytime.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="cta reveal">
+                <div>
+                    <div class="eyebrow">Parking management</div>
+                    <h2>Manage locations, prices &amp; slots.</h2>
+                    <p>Use the Admin dashboard to control parking listings, hourly rates, slots, and customer bookings.</p>
+                </div>
+                <a href="login.html?role=admin">Continue as admin ↗</a>
+            </section>
+        </main>
+
+        <footer class="foot">
+            <span>© 2026 Car Parking · MySQL connected · Demo payment mode</span>
+            <div class="foot-links">
+                <a href="#how">How it works</a>
+                <a href="customer.html">Customer dashboard</a>
+                <a href="login.html?role=customer">Customer login</a>
+                <a href="login.html?role=admin">Admin login</a>
+            </div>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script type="module">
+        import { api, escapeHtml, moneyShort, initTheme, todayLocalDate, nextRoundedDateTime } from './shared/app.js';
+
+        initTheme(document.querySelector('#theme'));
+
+        const dateInput = document.querySelector('#date');
+        const timeInput = document.querySelector('#time');
+        const today = todayLocalDate();
+        const defaultSlot = nextRoundedDateTime();
+        dateInput.min = today;
+        dateInput.value = defaultSlot.date;
+        timeInput.value = defaultSlot.time;
+
+        document.querySelector('#search').addEventListener('submit', e => {
+            e.preventDefault();
+            const q = new URLSearchParams({
+                location: document.querySelector('#location').value.trim(),
+                date: dateInput.value,
+                time: timeInput.value
+            });
+            window.location.href = 'customer.html?' + q.toString();
+        });
+
+        // Keep location links in sync with the currently selected date and time.
+        function syncSpotLinks() {
+            document.querySelectorAll('#spots-grid a.spot').forEach(a => {
+                const u = new URL(a.getAttribute('href'), window.location.href);
+                u.searchParams.set('date', dateInput.value);
+                u.searchParams.set('time', timeInput.value);
+                a.setAttribute('href', u.pathname.split('/').pop() + u.search);
+            });
+        }
+        dateInput.addEventListener('change', syncSpotLinks);
+        timeInput.addEventListener('change', syncSpotLinks);
+
+        async function loadSpots() {
+            const grid = document.querySelector('#spots-grid');
+            const sub = document.querySelector('#spots-subtitle');
+            const heroStatus = document.querySelector('#hero-status');
+            try {
+                const locations = await api('locations');
+                const totalSlots = locations.reduce((s, x) => s + Number(x.slots || 0), 0);
+                heroStatus.textContent = `${totalSlots} active slots across ${locations.length} lots`;
+                sub.textContent = `${locations.length} ${locations.length === 1 ? 'location' : 'locations'} ready to book.`;
+
+                if (!locations.length) {
+                    grid.innerHTML = '<div class="spot-empty">No active parking locations yet. Add one from the <a href="admin.html" style="color:var(--deep);font-weight:700">Admin dashboard</a>.</div>';
+                    return;
+                }
+
+                grid.innerHTML = locations.slice(0, 6).map(loc => {
+                    const art = loc.photo
+                        ? `<img src="${escapeHtml(loc.photo)}" alt="${escapeHtml(loc.name)}">`
+                        : `<div class="lot">
+                             <i class="bay filled">P01</i>
+                             <i class="bay">P02</i>
+                             <i class="bay filled">P03</i>
+                             <i class="bay">P04</i>
+                           </div>`;
+                    const badges = (loc.security || []).slice(0, 3)
+                        .map(f => `<span class="badge">✓ ${escapeHtml(f)}</span>`).join('');
+                    const href = `customer.html?locationId=${encodeURIComponent(loc.id)}&date=${encodeURIComponent(dateInput.value)}&time=${encodeURIComponent(timeInput.value)}`;
+                    return `
+                        <a class="spot" href="${href}">
+                            <div class="spot-art">
+                                <span class="available">● ${Number(loc.slots)} active slots</span>
+                                ${art}
+                            </div>
+                            <div class="spot-info">
+                                <div>
+                                    <strong>${escapeHtml(loc.name)}</strong>
+                                    <small>${escapeHtml(loc.kind)} · ${escapeHtml(loc.address)}, ${escapeHtml(loc.city)}</small>
+                                    <div class="badges">${badges}</div>
+                                </div>
+                                <div class="price">${moneyShort(loc.price)}<small>/hr</small></div>
+                            </div>
+                        </a>`;
+                }).join('');
+                syncSpotLinks();
+            } catch (e) {
+                heroStatus.textContent = 'API offline';
+                sub.textContent = 'Start the Node.js backend to load live parking.';
+                grid.innerHTML = `<div class="spot-empty">Could not reach the backend server (${escapeHtml(e.message)}). Run <code>npm run start:all</code> with MySQL running.</div>`;
+            }
+        }
+
+        const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        }), { threshold: 0.08 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        loadSpots();
+    </script>
+</body>
+
+</html>
